@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a2a4a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Permis côtier"><meta name="mobile-web-app-capable" content="yes">
+<title>Permis côtier – Révisions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clair, encourageant, comme un moniteur de bateau-école patient
+   IDEA: un « bloc marine » de poche : fiches nettes, bouées dessinées, quiz qui corrige tout de suite
+   PICTURE: horizon marin avec la famille des bouées dessinées en SVG ; schémas de feux et de marques dans chaque fiche
+   COLOUR and TYPE: bleu marine profond, blanc, jaune signal ; rouge/vert réservés aux couleurs de balisage ; Barlow (signalétique)
+   LAYOUT: bandeau + horizon, puis sommaire à gauche et fiche à droite ; tout empilé sous 900px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08131f);--ink:light-dark(#0c1b2b,#e8eef5);--mut:light-dark(#4d5d6e,#9fb0c2);--line:light-dark(#d9e1ea,#1d3045);--card:light-dark(#f4f7fa,#0e1d2d);--navy:#0a2a4a;--sea:#0e4c7a;--sig:#f2c200;--red:#d62828;--grn:#1d8a4a;--ok:light-dark(#e3f4ea,#12341f);--ko:light-dark(#fbe4e4,#3a1515)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+header{background:var(--navy);color:#fff;padding:clamp(20px,3vw,36px) max(5vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between;max-width:1240px;margin:auto}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:6px 0 0;color:#bcd0e4;max-width:60ch}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid transparent;font-weight:600}
+.b1{background:var(--sig);color:#1a1400}.b2{background:transparent;color:#fff;border-color:#4f7398}
+.b3{background:var(--sea);color:#fff}.b4{background:var(--card);color:var(--ink);border-color:var(--line)}
+.meter{max-width:1240px;margin:18px auto 0;display:flex;align-items:center;gap:12px;font-size:14px;color:#bcd0e4}
+.meter .bar{flex:1;height:8px;background:#163c63;border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--sig);transition:width .4s}
+.sea{display:block;width:100%;height:120px;margin-top:10px}
+main{max-width:1240px;margin:auto;display:grid;grid-template-columns:290px minmax(0,1fr);gap:32px;padding:28px max(5vw,16px) 64px}
+nav details{border-bottom:1px solid var(--line)}
+nav summary{list-style:none;padding:12px 4px;font:700 19px "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;gap:8px;min-height:44px;align-items:center}
+nav summary::-webkit-details-marker{display:none}
+nav summary span{font:500 13px Barlow,sans-serif;color:var(--mut);white-space:nowrap}
+nav button{display:flex;width:100%;text-align:left;gap:10px;align-items:center;background:none;border:0;color:var(--ink);padding:9px 8px;border-radius:8px;min-height:40px}
+nav button:hover{background:var(--card)}nav button.on{background:var(--sea);color:#fff}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--mut)}
+.dot.lu{border-color:var(--sig)}.dot.ok{background:var(--grn);border-color:var(--grn)}
+#sum{display:none}
+.kick{font-size:14px;color:var(--mut);font-weight:600}
+#view h2{font-size:clamp(32px,4.4vw,46px);margin:4px 0 16px}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin-bottom:22px}
+.tabs button{background:none;border:0;padding:10px 16px;min-height:44px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button.on{color:var(--ink);border-color:var(--sig)}
+.sec{padding:18px 0;border-bottom:1px solid var(--line)}
+.sec h3{font-size:24px;margin-bottom:8px;color:light-dark(var(--sea),#8cc4f2)}
+.sec ul{margin:0;padding-left:20px}.sec li{margin:6px 0;max-width:72ch}
+.fig{background:var(--card);border-radius:14px;padding:16px;margin:4px 0 8px;overflow-x:auto}
+.buoys{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center}
+.buoys figure{margin:0;width:118px;text-align:center;font-size:13px;line-height:1.3}
+.buoys svg{width:100%;height:auto;display:block}
+.buoys b{display:block;font-size:14px}
+.memo{margin:26px 0;padding:18px 20px;border-radius:12px;background:light-dark(#fff7cf,#2c2508);border-left:6px solid var(--sig)}
+.memo h3{font-size:22px;margin-bottom:4px}
+.nxt{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:22px}
+.q{padding:18px 0;border-bottom:1px solid var(--line)}
+.q p{margin:0 0 10px;font-weight:600;font-size:17px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;min-height:44px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.opts button:hover:not(:disabled){border-color:var(--sea)}
+.opts button.good{background:var(--ok);border-color:var(--grn)}.opts button.bad{background:var(--ko);border-color:var(--red)}
+.opts button:disabled{cursor:default}
+.ex{margin-top:8px;font-size:15px;color:var(--mut)}
+.score{margin:22px 0;padding:20px;border-radius:14px;background:var(--card);font-size:18px}
+.score b{font:700 40px "Barlow Condensed";display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:18px}
+.part{border:2px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);text-align:left;color:var(--ink);min-height:44px}
+.part:hover{border-color:var(--sea)}
+.part h3{font-size:22px;margin:4px 0 8px}
+.mini{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}.mini i{display:block;height:100%;background:var(--grn)}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-weight:700}
+td.n{text-align:right;white-space:nowrap}
+.hier{display:grid;gap:6px}.hier div{padding:8px 12px;border-radius:8px;color:#fff;font-weight:600}
+.alpha{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;font-size:14px}.alpha span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}.alpha b{color:var(--sea)}
+.zones{display:grid;gap:4px}.zones div{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:8px;color:#fff;font-weight:600}
+.note{font-size:13px;color:var(--mut);margin-top:30px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);gap:16px}#sum{display:block;border:2px solid var(--line);border-radius:12px;padding:0 12px}#sum>summary{font:700 20px "Barlow Condensed";padding:12px 0;min-height:44px}#navwrap{display:block}}
+@media(min-width:901px){#sum{display:contents}#sum>summary{display:none}}
+@media(prefers-reduced-motion:reduce){.wave{animation:none!important}.meter i{transition:none}}
+.wave{animation:sw 6s ease-in-out infinite alternate}@keyframes sw{to{transform:translateX(-30px)}}
+</style></head><body>
+<header>
+<div class="top"><div><h1>Permis côtier — mes révisions</h1><p>Les 30 chapitres du cours en fiches claires, avec schémas, un quiz par chapitre et un examen blanc de 40 questions.</p></div>
+<div class="acts"><button class="btn b1" id="goExam">Examen blanc (40 questions)</button><button class="btn b2" id="goHome">Sommaire</button></div></div>
+<div class="meter"><span id="mtxt">0 / 30 chapitres réussis</span><div class="bar"><i id="mbar" style="width:0"></i></div></div>
+<svg class="sea" id="sea" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+</header>
+<main>
+<details id="sum" open><summary>Chapitres</summary><nav id="nav"></nav></details>
+<section id="view" aria-live="polite"></section>
+</main>
+<script>
+const D=[
+{p:"Le balisage",c:[
+{id:"bl-int",t:"Introduction au balisage",s:[
+{h:"À quoi sert le balisage ?",b:["Il signale les dangers, les eaux sans danger, les chenaux et les zones où l'on peut (ou non) naviguer, de jour comme de nuit.","Suivre l'alignement de deux marques permet de passer à l'écart d'un danger.","Les familles : marques latérales et de chenal préféré, cardinales, danger isolé, danger nouveau, eaux saines, spéciales, balisage des plages."]},
+{h:"Marques fixes ou flottantes",b:["<b>Flottantes</b> : bouées reliées au fond par une chaîne (bouée de chenal, bouée fuseau, bouée charpente).","<b>Fixes</b> : posées sur le fond, comme l'<b>espar</b> (une perche) ou la <b>tourelle</b> maçonnée.","Sur la carte marine, un symbole <b>penché</b> = marque flottante, un symbole <b>droit</b> = marque fixe."]},
+{h:"Reconnaître une marque de jour",b:["On regarde le <b>voyant</b> (la forme posée au sommet) et les <b>couleurs</b> du corps.","À contre-jour les couleurs deviennent difficiles à lire : c'est la forme du voyant qui permet de trancher. Il faut donc connaître les deux."]},
+{h:"Reconnaître une marque de nuit",b:["On observe la <b>couleur</b> du feu et son <b>rythme</b>.","Du plus rapide au plus lent : <b>scintillant</b> (50 à 80 par minute, 80 à 160 si rapide) → <b>à éclats</b> (lumière plus courte que l'obscurité) → <b>isophase</b> (lumière = obscurité) → <b>à occultations</b> (lumière plus longue que l'obscurité).","En pleine mer, un feu fixe et continu est très probablement un <b>navire</b>, pas une marque.","Sur la carte, une petite « larme » violette (ou de la couleur du feu) signale une marque éclairée."]}
+],m:"Le jour : forme du voyant + couleurs. La nuit : couleur + rythme du feu. Symbole penché sur la carte = bouée flottante.",
+q:[["Un espar est :",["une marque fixée sur le fond","une marque flottante"],0,"L'espar est une perche plantée dans le fond."],
+["Sur une carte marine, un symbole de marque penché indique :",["une marque flottante","une marque fixe","une marque détruite"],0,"Penché = bouée qui flotte ; droit = marque fixe."],
+["Un feu dont la période de lumière est plus longue que l'obscurité est :",["à occultations","à éclats","isophase","scintillant"],0,"Occultations : on « coupe » brièvement une lumière qui dure."],
+["De nuit, en pleine mer, un feu blanc fixe et continu est probablement :",["un navire","une cardinale nord","une marque d'eaux saines"],0,"Les marques ont un rythme ; un feu fixe signale le plus souvent un bateau."],
+["À contre-jour, le meilleur moyen d'identifier une marque est :",["la forme de son voyant","la couleur de son corps"],0,"Les couleurs se lisent mal à contre-jour, la silhouette du voyant reste visible."]]},
+
+{id:"bl-lat",t:"Balisage latéral",v:"lat",s:[
+{h:"Le sens conventionnel",b:["Les marques latérales délimitent surtout les <b>chenaux d'accès aux ports</b>.","Le sens conventionnel, c'est quand on <b>vient du large</b> et qu'on entre vers un port, une rivière ou un estuaire. C'est aussi le sens logique quand on aborde une côte inconnue."]},
+{h:"Régions A et B",b:["L'AISM a découpé le monde en deux régions dont les couleurs latérales sont <b>inversées</b>.","<b>Région A</b> : France métropolitaine, Réunion, Nouvelle-Calédonie, Polynésie.","<b>Région B</b> : Amériques, Antilles, Guyane, Saint-Pierre-et-Miquelon, Japon, Corée, Philippines."]},
+{h:"Marque bâbord (région A)",b:["Couleur <b>rouge</b>, voyant <b>cylindre</b> rouge, feu rouge (n'importe quel rythme sauf 2+1), numéro <b>pair</b>.","En entrant au port : je la laisse sur ma <b>gauche</b> (bâbord). En sortant vers le large : sur ma droite."]},
+{h:"Marque tribord (région A)",b:["Couleur <b>verte</b>, voyant <b>cône pointe en haut</b>, feu vert (sauf 2+1), numéro <b>impair</b>.","En entrant : je la laisse sur ma <b>droite</b> (tribord). En sortant : sur ma gauche.","Les numéros augmentent quand on entre dans le chenal : pratique pour se repérer sur la carte."]},
+{h:"Marques de musoir",b:["Au bout des digues ou sur les ponts : côté bâbord = rectangle rouge (ou noir) dans un carré blanc et/ou feu rouge fixe ; côté tribord = triangle vert (ou noir) dans un carré blanc et/ou feu vert fixe.","Sous un pont, un feu blanc isophase montre le passage le plus profond."]}
+],m:"« UN TRI CÔ VERT » : impair, tribord, cône, vert. « DEUX BAS SI ROUGE » : pair, bâbord, cylindre, rouge. En entrant au port (région A) : rouge à gauche, vert à droite. En sortant : l'inverse.",
+q:[["Les marques latérales balisent principalement :",["les chenaux d'accès aux ports","les dangers isolés","les zones de baignade"],0,"Elles bordent les chenaux."],
+["En région A, j'entre au port : je laisse la bouée rouge :",["sur ma gauche (bâbord)","sur ma droite (tribord)"],0,"Sens conventionnel : rouge à bâbord."],
+["Je sors du port vers le large : je laisse une marque verte (tribord) :",["sur ma gauche","sur ma droite"],0,"En sortant, tout s'inverse."],
+["Une marque latérale bâbord porte un numéro :",["pair","impair"],0,"Bâbord = pair, tribord = impair."],
+["Aux Antilles (région B), en entrant au port, la bouée rouge se laisse :",["sur ma droite","sur ma gauche"],0,"En région B les couleurs sont inversées."],
+["Le voyant d'une marque tribord est :",["un cône pointe en haut","un cylindre","une boule"],0,"Tribord = cône vert."]]},
+
+{id:"bl-cp",t:"Chenal préféré",v:"cp",s:[
+{h:"À quoi servent-elles ?",b:["Elles signalent une <b>bifurcation</b> : un chenal principal (conseillé) et un chenal secondaire, réservé en priorité aux bateaux à faible tirant d'eau.","Elles sont assez rares dans la réalité."]},
+{h:"Chenal préféré à tribord",b:["C'est une <b>marque bâbord</b> modifiée : rouge avec une <b>bande verte</b>, voyant cylindre rouge, feu rouge à 2 éclats + 1 (2+1).","En entrant, je la laisse à <b>gauche</b> comme une bâbord → le chenal principal est à droite."]},
+{h:"Chenal préféré à bâbord",b:["C'est une <b>marque tribord</b> modifiée : verte avec une <b>bande rouge</b>, voyant cône vert, feu vert 2+1.","En entrant, je la laisse à <b>droite</b> comme une tribord → le chenal principal est à gauche."]},
+{h:"Astuce et région B",b:["Pour le chenal principal : <b>ignore la bande</b> et traite la marque comme une bâbord ou une tribord normale.","Pour prendre le chenal secondaire, on suit la couleur de la « ceinture ».","En région B, les couleurs sont inversées comme pour toutes les latérales."]}
+],m:"Couleur dominante = la marque à respecter pour le chenal principal. Feu 2+1 = chenal préféré.",
+q:[["Une marque de chenal préféré à bâbord a les attributs principaux d'une marque :",["tribord","bâbord"],0,"Verte, cône : c'est une tribord avec une bande rouge."],
+["Le feu d'une marque de chenal préféré est :",["à 2 éclats + 1 (2+1)","à 3 scintillements","isophase"],0,"Le rythme 2+1 est réservé aux chenaux préférés."],
+["En entrant au port, je vois une bouée rouge avec une bande verte. Pour le chenal principal :",["je la laisse à gauche et je passe à droite","je la laisse à droite"],0,"Rouge dominant = bâbord : je la laisse à gauche."],
+["Ces marques signalent :",["une bifurcation de chenaux","un danger isolé","une zone de mouillage"],0,"Elles indiquent quel chenal est conseillé."]]},
+
+{id:"bl-car",t:"Balisage cardinal",v:"card",s:[
+{h:"Principe",b:["Les cardinales indiquent où se trouve un <b>danger</b> (haut-fond, roches, épave).","Elles portent le nom du côté où il faut passer : une cardinale nord est posée au nord du danger, je passe <b>au nord</b> de la marque.","Astuce du crayon : les cônes sont la pointe du crayon, la « mine » montre où est le noir sur le corps."]},
+{h:"Les quatre cardinales",b:["<b>Nord</b> : noir en haut, jaune en bas · 2 cônes pointes en haut · feu blanc scintillant <b>continu</b>.","<b>Sud</b> : jaune en haut, noir en bas · 2 cônes pointes en bas · feu blanc <b>6 scintillements + 1 éclat long</b>.","<b>Est</b> : noir-jaune-noir · cônes opposés par la base (un losange, comme un « E ») · feu blanc <b>3 scintillements</b>.","<b>Ouest</b> : jaune-noir-jaune · cônes opposés par la pointe (un sablier, comme un « W ») · feu blanc <b>9 scintillements</b>."]},
+{h:"Astuce de la montre",b:["Sur un cadran : Est = 3 h → 3 scintillements, Sud = 6 h → 6 (+1 long), Ouest = 9 h → 9, Nord = midi → continu."]},
+{h:"Se situer avec le compas",b:["Le compas montre une rose graduée de 0° à 360° : Nord 0°, Est 90°, Sud 180°, Ouest 270°. La ligne de foi indique l'avant du bateau.","Pour faire demi-tour : on ajoute ou on enlève 180° à son cap.","On dit « compas » en mer, « boussole » à terre. Le compas de relèvement mesure l'angle entre un point visé et le nord magnétique."]}
+],m:"Je passe du côté qui porte le nom de la cardinale. Cônes = pointe du crayon vers le noir. Feux : continu (N), 3 (E), 6+1 (S), 9 (W).",
+q:[["Les marques cardinales permettent de :",["situer la position d'un danger","délimiter un chenal"],0,"Elles se placent autour d'un danger."],
+["Devant une cardinale ouest, je passe :",["à l'ouest de la marque","à l'est de la marque"],0,"On passe du côté du nom."],
+["Deux cônes pointes en bas, c'est une cardinale :",["sud","nord","est","ouest"],0,"Pointes vers le bas = sud."],
+["Le feu d'une cardinale est est :",["3 scintillements blancs","9 scintillements","6 scintillements + 1 long","scintillement continu"],0,"Est = 3 h sur le cadran."],
+["Une marque jaune-noir-jaune est une cardinale :",["ouest","est"],0,"Ouest : jaune-noir-jaune, voyant en sablier."],
+["Je fais route au 090° et je veux faire demi-tour. Mon nouveau cap :",["270°","180°","000°"],0,"90 + 180 = 270."]]},
+
+{id:"bl-aut",t:"Autres balisages",v:"aut",s:[
+{h:"Danger isolé",b:["Petit danger (un rocher par exemple) entouré d'eaux saines. La marque est posée <b>au-dessus</b> du danger : je passe au large, d'un côté ou de l'autre.","Noir avec bande(s) rouge(s) horizontale(s), voyant <b>2 boules noires</b>, feu blanc à <b>2 éclats</b> groupés (2 boules = 2 éclats)."]},
+{h:"Eaux saines",b:["Pas de danger : zone d'atterrissage (approche de la côte), de mouillage d'attente…","Rayures <b>verticales</b> rouges et blanches, voyant <b>1 boule rouge</b>, feu blanc isophase, à occultations, à éclat long ou morse « A ».","Dans un chenal elle peut marquer un dispositif de séparation de trafic : on passe alors à sa droite."]},
+{h:"Marque spéciale",b:["Zone réglementée, pas forcément dangereuse. Corps <b>jaune</b>, voyant <b>croix en X</b> jaune, feu jaune.","Usage durable : câbles, oléoducs, zone militaire, cultures marines, séparation de trafic…","Usage temporaire (sans voyant, parfois avec pictogramme) : régate, zone des 300 m, chenal de ski nautique, baignade."]},
+{h:"Danger nouveau",b:["Obstacle récent pas encore porté sur les cartes (épave, banc de sable…).","Balisé par des latérales ou des cardinales, parfois <b>doublées</b> si le danger est grave. Feux scintillants ou scintillants rapides ; balise radar possible en morse « D »."]},
+{h:"Épave signalée en urgence",b:["Créée en 2006 : rayures <b>verticales bleues et jaunes</b>, voyant <b>croix droite</b> (+) jaune, en attendant que l'épave soit cartographiée."]}
+],m:"2 boules noires = danger isolé (posé dessus). 1 boule rouge = eaux saines. X jaune = spéciale. Bleu/jaune + croix droite = épave.",
+q:[["Une marque de danger isolé est placée :",["au-dessus du danger","devant le danger"],0,"Elle est posée sur le danger lui-même."],
+["Un voyant formé de 2 boules noires signale :",["un danger isolé","des eaux saines","une marque spéciale"],0,"2 boules = 2 éclats la nuit."],
+["Rayures verticales rouges et blanches avec une boule rouge :",["eaux saines","danger isolé","épave"],0,"Pas de danger particulier."],
+["Une marque jaune avec une croix en X :",["marque spéciale","cardinale","danger nouveau"],0,"Zone réglementée."],
+["Rayures verticales bleues et jaunes avec une croix droite :",["épave signalée en urgence","zone de plongée","zone militaire"],0,"Marque d'épave créée en 2006."]]},
+
+{id:"bl-pla",t:"Balisage des plages",v:"plage",s:[
+{h:"La bande des 300 mètres",b:["Elle peut être matérialisée par des <b>bouées sphériques jaunes</b>.","Vitesse limitée à <b>5 nœuds</b> à l'intérieur."]},
+{h:"Zone de baignade",b:["Délimitée par un collier de bouées jaunes rapprochées.","Réservée aux baigneurs, <b>interdite aux bateaux à moteur</b>."]},
+{h:"Chenal traversier",b:["Grosses bouées <b>jaunes</b> : <b>cylindriques à bâbord</b>, <b>coniques à tribord</b> (mêmes formes que les latérales).","Il permet de rejoindre ou quitter la plage sans traverser la baignade. Des panneaux bleu et blanc sur la plage disent qui peut l'utiliser.","Le sens conventionnel va du large vers la plage."]},
+{h:"Pictogrammes",b:["Sur des panneaux ou des bouées, ils autorisent ou interdisent une activité (moteur, voile, ski nautique…)."]}
+],m:"Bouées jaunes partout. 300 m = 5 nœuds max. Chenal : cylindre jaune à bâbord, cône jaune à tribord en arrivant vers la plage.",
+q:[["Les bouées des chenaux d'accès aux plages sont :",["jaunes","rouges et vertes","noires et jaunes","bleues"],0,"Tout le balisage de plage est jaune."],
+["Dans la bande des 300 mètres, la vitesse maximale est de :",["5 nœuds","3 nœuds","8 nœuds","non limitée"],0,"5 nœuds dans les 300 m."],
+["Une zone de baignade balisée est :",["interdite aux bateaux à moteur","autorisée aux moteurs à 3 nœuds"],0,"Elle est réservée aux baigneurs."],
+["Je quitte la plage par le chenal traversier. La bouée jaune cylindrique (bâbord) se laisse :",["sur ma droite","sur ma gauche"],0,"En sortant on inverse : la bâbord passe à droite."]]}
+]},
+
+{p:"Les signaux",c:[
+{id:"sg-man",t:"Signalisation sonore",s:[
+{h:"Les sons",b:["Émis au sifflet, à la corne, à la cloche ou au gong.","<b>Son bref</b> (●) ≈ 1 seconde. <b>Son prolongé</b> (▬) = 4 à 6 secondes.","Un navire de moins de 12 m n'est pas obligé d'avoir ces appareils, mais doit pouvoir faire un signal sonore efficace."]},
+{h:"Signaux de manœuvre (navires en vue)",b:["● 1 bref = je viens sur <b>tribord</b>.","●● 2 brefs = je viens sur <b>bâbord</b>.","●●● 3 brefs = je <b>bats en arrière</b> (marche arrière).","Astuce : tri-bord a 1 « b », bâ-bâbord… retiens « 1 tribord, 2 bâbord, 3 arrière »."]},
+{h:"Dépassement dans un chenal étroit",b:["▬▬● = je compte vous dépasser sur <b>tribord</b>. ▬▬●● = sur <b>bâbord</b>.","Le rattrapé donne son accord par ▬●▬● (long, bref, long, bref).","En cas de doute ou de désaccord, il émet 5 brefs. S'il ne répond pas, le dépassement n'est pas accepté."]},
+{h:"Avertissements",b:["Approche d'un coude sans visibilité : <b>1 son prolongé</b> ▬ ; un navire caché derrière répond de la même façon.","Doute sur les intentions d'un autre navire : <b>5 brefs rapides</b> ●●●●● (« Qu'est-ce que tu fais là ? »)."]}
+],m:"1 bref tribord, 2 brefs bâbord, 3 brefs arrière, 5 brefs = doute. 1 long = coude/présence.",
+q:[["Un navire émet cinq sons brefs. Il signale :",["un doute sur votre manœuvre","une détresse","un dépassement","une marche arrière"],0,"5 brefs = « que faites-vous ? »."],
+["Deux sons brefs signifient :",["je viens sur bâbord","je viens sur tribord","je bats en arrière"],0,"2 = bâbord."],
+["Trois sons brefs signifient :",["je bats en arrière","je viens sur tribord","je m'arrête au mouillage"],0,"3 = machine arrière."],
+["À l'approche d'un coude sans visibilité, j'émets :",["un son prolongé","trois sons brefs","cinq sons brefs"],0,"Un long pour annoncer sa présence."],
+["Le navire rattrapé accepte le dépassement en émettant :",["long-bref-long-bref","5 brefs","1 bref"],0,"▬●▬● = accord."]]},
+
+{id:"sg-vis",t:"Visibilité réduite",s:[
+{h:"Quand et pourquoi",b:["Les signaux de brume s'utilisent de jour comme de nuit dès qu'on ne se voit plus.","L'écoute reste capitale, même avec radar et AIS.","<b>Navire faisant route</b> : ni ancré, ni amarré, ni échoué. <b>Erre</b> : vitesse du bateau par rapport à l'eau ; moteur coupé, il continue sur son erre puis ralentit."]},
+{h:"Navire à moteur faisant route",b:["<b>Avec erre</b> : ▬ 1 son prolongé toutes les <b>2 minutes</b>.","<b>Sans erre</b> (stoppé) : ▬▬ 2 sons prolongés toutes les 2 minutes.","Astuce : « erre » = 1 syllabe = 1 son ; « sans erre » = 2 syllabes = 2 sons."]},
+{h:"Navires privilégiés",b:["Non maître de sa manœuvre, capacité restreinte, tirant d'eau, pêche, remorqueur/pousseur (et voilier) : ▬●● 1 prolongé + 2 brefs toutes les 2 minutes.","Navire remorqué (avec équipage) : ▬●●● 1 prolongé + 3 brefs."]},
+{h:"Mouillé ou échoué",b:["<b>Au mouillage</b> : volée de cloche d'environ 5 s <b>chaque minute</b> à l'avant ; au-delà de 100 m, on ajoute un gong à l'arrière.","<b>Échoué</b> : 3 coups de cloche séparés, la volée, puis 3 coups, chaque minute (+ gong si plus de 100 m)."]}
+],m:"Toutes les 2 min quand on fait route, toutes les minutes à l'arrêt (mouillé/échoué, cloche). Erre = 1 long, sans erre = 2 longs, privilégié = long + 2 brefs.",
+q:[["L'erre d'un navire, c'est :",["sa vitesse par rapport à l'eau","sa zone de mouillage"],0,"L'erre est l'élan du bateau sur l'eau."],
+["Dans la brume, un bateau à moteur qui avance émet :",["1 son prolongé toutes les 2 minutes","2 sons prolongés toutes les 2 minutes","1 son prolongé chaque minute"],0,"Avec erre = 1 long."],
+["Un bateau à moteur stoppé (sans erre) dans la brume émet :",["2 sons prolongés toutes les 2 minutes","1 son prolongé toutes les 2 minutes"],0,"Sans erre = 2 longs."],
+["J'entends une cloche chaque minute dans la brume :",["un navire au mouillage","un chalutier en pêche"],0,"Cloche = navire à l'arrêt."],
+["Un prolongé suivi de 2 brefs dans la brume signale :",["un navire privilégié (pêche, remorqueur…)","un navire au mouillage"],0,"Je me prépare à lui laisser la route."]]},
+
+{id:"sg-por",t:"Signaux portuaires",s:[
+{h:"Pourquoi les regarder",b:["À l'entrée des ports et des écluses, des feux indiquent si l'on peut entrer ou sortir, parfois la météo ou la marée.","Toujours écouter aussi la VHF sur le canal du port (souvent 9 ou 12)."]},
+{h:"Interdictions",b:["<b>3 feux rouges clignotants</b> : danger grave, interdiction absolue d'entrer et de sortir. On se déroute et on suit les consignes.","<b>3 feux rouges fixes</b> (ou à occultations lentes) : passage interdit dans ce sens, sens unique dans l'autre."]},
+{h:"Autorisations",b:["<b>3 feux verts</b> fixes : passage autorisé, sens unique (les navires d'en face voient 3 rouges).","<b>Vert-vert-blanc</b> : passage autorisé dans les deux sens, attention au trafic d'en face.","<b>Vert-blanc-vert</b> : passage uniquement sur instruction reçue par radio."]},
+{h:"Feu auxiliaire et météo",b:["Un feu <b>jaune</b> (ou blanc) placé à gauche des feux principaux autorise les navires de <b>moins de 20 m</b> à passer <b>hors du chenal principal</b>.","Sur les capitaineries et sémaphores, des signaux météo apparaissent à partir de force 7 (grand frais), force 8 (coup de vent) et force 12 (ouragan) : mieux vaut ne pas sortir, ou rentrer."]}
+],m:"Rouge clignotant = jamais. Rouge fixe = interdit. 3 verts = sens unique OK. Vert-vert-blanc = double sens. Vert-blanc-vert = attendre la radio. Jaune à gauche = petits bateaux hors chenal.",
+q:[["Trois feux rouges clignotants à l'entrée d'un port :",["danger grave, interdiction absolue","sens unique"],0,"Interdiction impérative d'entrer comme de sortir."],
+["Vert-vert-blanc signifie :",["entrée autorisée, circulation dans les deux sens","attendre des instructions"],0,"Double sens : attention aux sortants."],
+["Vert-blanc-vert signifie :",["passer seulement sur instruction radio","passage interdit"],0,"On attend l'autorisation par VHF."],
+["3 feux rouges fixes + un feu jaune à gauche. Je suis en semi-rigide de 6 m :",["je peux entrer, mais hors du chenal principal","je ne peux pas entrer"],0,"Le feu jaune autorise les moins de 20 m hors chenal."],
+["On peut trouver des signaux portuaires aux écluses maritimes :",["oui","non"],0,"Ils règlent aussi le passage des écluses."]]},
+
+{id:"sg-aut",t:"Détresse et plongée",s:[
+{h:"Qu'est-ce qu'une détresse ?",b:["Un danger <b>grave et imminent</b>, un besoin d'aide <b>immédiate</b>, des vies en jeu : homme à la mer, voie d'eau importante, incendie grave, échouement…","Utiliser un signal de détresse sans raison est puni par la loi.","Porter assistance est <b>obligatoire</b>, tant qu'on ne met pas son équipage en danger."]},
+{h:"Signaux sonores et radio",b:["Un son continu (corne, sifflet…), SOS en morse ●●● ▬▬▬ ●●●.","MAYDAY 3 fois sur le <b>canal 16</b> de la VHF, ou le <b>196</b> au téléphone.","Sur une VHF ASN : appui de quelques secondes sur le bouton DISTRESS."]},
+{h:"Signaux visuels",b:["Bras tendus levés puis baissés <b>lentement</b> et de façon répétée.","Pavillons <b>N au-dessus de C</b> (« Navire Coule »).","Toile orange avec un carré ou un rond noir ; ou pavillon carré au-dessus ou au-dessous d'une boule.","Lampe flash, bâton lumineux, miroir, SOS lumineux… et tout ce qui reflète ou fume si on n'a rien d'autre."]},
+{h:"Signaux pyrotechniques",b:["<b>Feu rouge à main</b> : environ 1 minute, visible à 3–5 milles.","<b>Fusée parachute</b> : étoile rouge à 300 m de haut, environ 40 s, visible jusqu'à 20 milles.","<b>Fumigène orange</b> : de <b>jour</b> uniquement, environ 3 minutes.","On déclenche sous le vent, hors du bateau, en se protégeant mains et visage."]},
+{h:"Plongeurs",b:["Pavillon <b>Alpha</b> (blanc et bleu) ou pavillon rouge à croix ou diagonale blanche, sur un bateau ou une bouée.","Je passe à <b>plus de 100 m</b> (sauf si j'accompagne les plongeurs)."]}
+],m:"Détresse = grave + imminent + vies en jeu. Canal 16 / 196. Bras lents. N sur C. Fumigène = jour. Plongeurs = 100 m.",
+q:[["Pour signaler une détresse avec les bras, on fait des battements :",["lents et répétés","rapides et répétés"],0,"Mouvements lents, bras tendus."],
+["Le fumigène orange s'utilise :",["de jour uniquement","de nuit uniquement"],0,"La fumée ne se voit pas la nuit."],
+["Le pavillon Alpha signifie que :",["des plongeurs sont en immersion, je passe à plus de 100 m","le navire transporte des matières dangereuses"],0,"Distance minimale : 100 m."],
+["Les pavillons N au-dessus de C signalent :",["une détresse","un pilote à bord"],0,"« Navire Coule »."],
+["Porter assistance à un navire en détresse est :",["obligatoire si cela ne met pas mon équipage en danger","facultatif"],0,"C'est une obligation légale."],
+["Le numéro d'urgence en mer depuis un téléphone est :",["196","112 uniquement","15"],0,"Le 196 joint le CROSS."]]}
+]},
+
+{p:"Les feux et marques",c:[
+{id:"fm-def",t:"Définitions",v:"sect",s:[
+{h:"Règle générale",b:["La nuit, tous les navires portent des feux, du <b>coucher au lever du soleil</b> et aussi de jour par visibilité réduite.","Certains navires portent aussi de jour des <b>marques</b> (formes noires) pour montrer leur situation.","Radar et AIS ne remplacent jamais la veille visuelle. Un « navire » désigne tout engin flottant, hydravion compris."]},
+{h:"Feu de tête de mât",b:["Blanc, sur l'axe du bateau, éclaire <b>225°</b> vers l'avant (112,5° de chaque côté).","Uniquement pour un navire <b>à moteur</b> qui fait route. Portée 2 milles (moins de 12 m)."]},
+{h:"Feux de côté",b:["<b>Vert à tribord</b>, <b>rouge à bâbord</b>, 112,5° chacun. Portée 1 mille.","Ils montrent dans quel sens va l'autre bateau et s'il y a risque de collision."]},
+{h:"Feu de poupe et feu de remorquage",b:["Feu de poupe : blanc, à l'arrière, <b>135°</b>. Portée 2 milles.","Feu de remorquage : <b>jaune</b>, même secteur, placé au-dessus du feu de poupe.","Les 3 secteurs ensemble couvrent 360° (225 + 135)."]},
+{h:"Feux tout horizon et marques de jour",b:["Des feux visibles sur 360° (blanc, rouge, vert, jaune) indiquent le type de navire, sa situation ou son privilège.","Marques : <b>boule</b>, <b>cône</b>, <b>cylindre</b> (60 cm de diamètre minimum ; cylindre 1,20 m de haut). Plus petites autorisées sous 20 m."]}
+],m:"Avant : blanc 225° (moteur). Côtés : vert à droite, rouge à gauche, 112,5° chacun. Arrière : blanc 135°.",
+q:[["Les feux doivent être allumés de jour par visibilité réduite :",["oui","non"],0,"Brume, pluie, neige : on allume."],
+["Le secteur du feu de tête de mât est de :",["225°","135°","112,5°","360°"],0,"112,5° de chaque bord depuis l'avant."],
+["Le feu de poupe est :",["blanc, 135° vers l'arrière","jaune, 225°","rouge, 360°"],0,"Le jaune, c'est le remorquage."],
+["Le feu de côté tribord est :",["vert","rouge"],0,"Tribord = vert."],
+["La portée des feux de côté d'un bateau de moins de 12 m est de :",["1 mille","2 milles","5 milles"],0,"Les feux blancs portent à 2 milles."]]},
+
+{id:"fm-rte",t:"Navires faisant route",v:"rte",s:[
+{h:"Petites embarcations",b:["Moteur, moins de 7 m et moins de 7 nœuds : au minimum un <b>feu blanc visible sur 360°</b> (+ feux de côté si possible).","Voile ou rames de moins de 7 m : au moins une lampe blanche prête à être montrée.","Le chef de bord vérifie les feux avant toute navigation de nuit."]},
+{h:"Navire à moteur",b:["Moins de 50 m : tête de mât + feux de côté + feu de poupe. Pas de marque de jour.","Moins de 20 m : les deux feux de côté peuvent être réunis dans un seul fanal à l'avant.","Moins de 12 m : tête de mât et poupe peuvent être remplacés par un seul feu blanc 360°.","Plus de 50 m : un <b>2e feu de tête de mât</b>, plus en arrière et plus haut."]},
+{h:"Voilier sous voiles",b:["Feux de côté + feu de poupe, <b>pas</b> de feu de tête de mât. Pas de marque de jour.","Moins de 20 m : ces feux peuvent être réunis dans un fanal tricolore en tête de mât.","Facultatif et rare : rouge au-dessus de vert en tête de mât."]},
+{h:"Voilier au moteur",b:["Dès que le moteur pousse (voiles hautes ou non), c'est un navire à moteur.","De jour : <b>cône noir pointe en bas</b>. De nuit : les feux d'un navire à moteur (il allume en plus son feu de tête de mât)."]}
+],m:"Tête de mât blanc = moteur. Voilier sous voiles = pas de tête de mât. Voilier au moteur = cône pointe en bas le jour.",
+q:[["Quel feu ne fait pas partie des feux de base d'un bateau à moteur faisant route ?",["le 2e feu de tête de mât","le feu de tête de mât","les feux de côté","le feu de poupe"],0,"Le 2e feu de tête de mât est pour les plus de 50 m."],
+["De nuit, un voilier sous voiles montre :",["feux de côté + feu de poupe","feu de tête de mât + feux de côté + poupe"],0,"Pas de tête de mât à la voile."],
+["De jour, un voilier qui avance au moteur porte :",["un cône pointe en bas","une boule noire","aucune marque"],0,"Il devient navire à moteur."],
+["Un bateau à moteur de moins de 12 m peut remplacer tête de mât et poupe par :",["un seul feu blanc visible sur 360°","un feu jaune"],0,"Simplification pour les petits bateaux."]]},
+
+{id:"fm-pri",t:"Navires privilégiés",v:"priv",s:[
+{h:"La notion de privilège",b:["Certains navires (souvent professionnels) manœuvrent difficilement : leurs feux et marques permettent de les reconnaître pour s'écarter.","Le texte de référence est le <b>RIPAM</b> (Règlement international pour prévenir les abordages en mer)."]},
+{h:"Non maître de sa manœuvre",b:["Ne peut pas manœuvrer (panne, avarie…). C'est le <b>plus privilégié</b> : tout le monde s'écarte.","Jour : <b>2 boules</b> noires superposées. Nuit : <b>2 feux rouges</b> superposés 360° (+ côtés et poupe s'il a de l'erre)."]},
+{h:"Capacité de manœuvre restreinte",b:["Limité par son travail : câblier, baliseur, dragueur, certains remorqueurs.","Jour : <b>boule – bicône – boule</b>. Nuit : <b>rouge – blanc – rouge</b> (+ feux de route s'il avance).","Avec une obstruction d'un côté : côté gêné 2 boules / 2 feux rouges ; côté libre 2 bicônes / 2 feux verts."]},
+{h:"Handicapé par son tirant d'eau",b:["Gros navire qui peut difficilement changer de route par manque de profondeur.","Jour : <b>1 cylindre</b> noir. Nuit : <b>3 feux rouges</b> superposés + feux de route."]},
+{h:"Le code à retenir",b:["Boule = feu rouge. Bicône = feu blanc. Cylindre = 3 boules = 3 feux rouges."]}
+],m:"2 rouges = non maître. Rouge-blanc-rouge = manœuvre restreinte. 3 rouges = tirant d'eau. Boule = rouge, bicône = blanc.",
+q:[["Le navire le plus privilégié est :",["le navire non maître de sa manœuvre","le navire à capacité de manœuvre restreinte"],0,"Il ne peut pas manœuvrer du tout."],
+["Boule – bicône – boule de jour :",["capacité de manœuvre restreinte","navire échoué","non maître de sa manœuvre"],0,"La nuit : rouge-blanc-rouge."],
+["3 feux rouges superposés de nuit :",["navire handicapé par son tirant d'eau","navire non maître de sa manœuvre"],0,"Cylindre = 3 boules = 3 rouges."],
+["2 feux rouges superposés visibles sur 360° :",["navire non maître de sa manœuvre","navire de pêche"],0,"2 boules le jour."],
+["Un cylindre noir de jour indique :",["un navire handicapé par son tirant d'eau","un navire au mouillage"],0,"Il a besoin d'eau profonde."]]},
+
+{id:"fm-pch",t:"Navires en action de pêche",v:"peche",s:[
+{h:"Définition",b:["Navire qui utilise un engin qui gêne sa manœuvre : chalut, filet, drague, lignes traînantes. Un plaisancier avec des cannes ne compte pas.","Jour : <b>2 cônes réunis par la pointe</b> (un sablier).","Quand il ne pêche pas, il montre les feux normaux d'un navire à moteur."]},
+{h:"Chalutier en pêche",b:["Nuit : <b>vert au-dessus de blanc</b> (360°), à la place du feu de tête de mât, + côtés et poupe s'il a de l'erre."]},
+{h:"Autres pêcheurs",b:["Nuit : <b>rouge au-dessus de blanc</b> (360°). Image : un pêcheur au bonnet rouge et à la barbe blanche.","Engin déployé à plus de 150 m : de jour un cône pointe en haut, de nuit un feu blanc, du côté de l'engin."]},
+{h:"Cas particuliers",b:["Plus de 50 m : feu de tête de mât en arrière, plus haut que les feux de pêche.","Chalutier : 2 blancs = il met son chalut à l'eau ; blanc sur rouge = il le remonte ; 2 rouges = chalut accroché.","Chalut à deux bateaux : projecteur vers l'avant et vers l'autre. Grande senne : 2 feux jaunes qui alternent."]}
+],m:"Sablier de jour. Vert sur blanc = chalutier. Rouge sur blanc = autre pêche. (Blanc sur rouge = pilote, à ne pas confondre.)",
+q:[["De jour, un navire en action de pêche montre :",["2 cônes réunis par la pointe","1 cône pointe en bas","1 cylindre","1 boule"],0,"La forme d'un sablier."],
+["De nuit, un chalutier en pêche montre en tête de mât :",["vert sur blanc","rouge sur blanc","blanc sur rouge"],0,"Vert sur blanc = chalut."],
+["Rouge sur blanc en tête de mât :",["navire de pêche (autre que chalutier)","bateau-pilote"],0,"Bonnet rouge, barbe blanche."],
+["Un plaisancier qui pêche à la canne en avançant est :",["un navire à moteur ordinaire","un navire en action de pêche"],0,"Les cannes ne gênent pas sa manœuvre."]]},
+
+{id:"fm-rem",t:"Remorqueurs et pousseurs",v:"rem",s:[
+{h:"Remorque de moins de 200 m",b:["Le <b>train de remorque</b> se mesure de l'arrière du remorqueur à l'arrière du dernier remorqué.","Remorqueur : pas de marque de jour ; la nuit, <b>2 feux de tête de mât</b> superposés + côtés + poupe + <b>feu jaune de remorquage</b> au-dessus de la poupe.","Remorqué : feux de côté + feu de poupe."]},
+{h:"Remorque de plus de 200 m",b:["Remorqueur : <b>3 feux de tête de mât</b> superposés la nuit, <b>un bicône</b> (losange) noir le jour.","Ces longs convois peuvent passer pour deux bateaux séparés : ne jamais couper entre eux."]},
+{h:"Remorquage à couple et objet semi-submergé",b:["À couple : pas de marque de jour. Le remorqueur montre 2 feux de tête de mât ; le remorqué ses feux de côté à l'avant et son feu de poupe.","Objet partiellement immergé : feux blancs 360° aux extrémités la nuit ; bicône(s) le jour s'il est long."]},
+{h:"Poussage",b:["Le pousseur montre 2 feux de tête de mât + côtés + poupe ; le poussé ses feux de côté à l'avant.","Si les deux forment un ensemble rigide, ils comptent comme un seul navire à moteur."]}
+],m:"Feu jaune au-dessus de la poupe = remorqueur. 2 têtes de mât = moins de 200 m, 3 = plus de 200 m (bicône le jour).",
+q:[["De nuit, un remorqueur se reconnaît à :",["un feu jaune au-dessus du feu de poupe","un feu clignotant"],0,"C'est le feu de remorquage."],
+["Un remorqueur dont la remorque dépasse 200 m porte de jour :",["un bicône noir","deux boules","aucune marque"],0,"Le losange signale le long convoi."],
+["Combien de feux de tête de mât pour un train de remorque de plus de 200 m ?",["3","2","1"],0,"2 si moins de 200 m."],
+["Le navire remorqué montre la nuit :",["ses feux de côté et son feu de poupe","un feu jaune"],0,"Il n'a pas de tête de mât."]]},
+
+{id:"fm-par",t:"Mouillage, échouage et cas particuliers",v:"mouil",s:[
+{h:"Au mouillage",b:["Jour : <b>1 boule</b> noire à l'avant.","Nuit : <b>1 feu blanc 360°</b> à l'avant (moins de 50 m) ; au-delà, un 2e feu blanc à l'arrière, plus bas. Plus de 100 m : ponts éclairés."]},
+{h:"Échoué",b:["Jour : <b>3 boules</b> noires superposées.","Nuit : feu(x) de mouillage + <b>2 feux rouges</b> superposés (comme un non maître de sa manœuvre)."]},
+{h:"Plongeurs, pilote, matières dangereuses",b:["Bateau accompagnant des plongeurs : pavillon de plongée de jour ; la nuit il peut montrer rouge-blanc-rouge. Interdit d'approcher à moins de 100 m.","Bateau-pilote : pavillon <b>H</b> (blanc et rouge) ; la nuit <b>blanc sur rouge</b> en tête de mât.","Matières dangereuses : pavillon <b>B</b> rouge ; la nuit un feu rouge 360° en plus."]},
+{h:"Déminage et hors programme",b:["Déminage : <b>3 boules en triangle</b> le jour, <b>3 feux verts</b> en triangle la nuit. Interdit à moins de <b>1 000 m</b>.","Hors programme : aéroglisseurs et sous-marins (feu jaune scintillant), plates-formes (feu rouge en haut + blancs aux extrémités)."]}
+],m:"1 boule = mouillage. 3 boules = échoué. 3 boules en triangle = déminage (1 000 m). Blanc sur rouge = pilote.",
+q:[["Un navire au mouillage doit porter une marque de jour :",["oui, une boule noire à l'avant","non"],0,"Une boule à l'avant."],
+["3 boules noires superposées :",["navire échoué","déminage","non maître de sa manœuvre"],0,"En triangle, ce serait le déminage."],
+["Blanc au-dessus de rouge en tête de mât, de nuit :",["bateau-pilote en service","navire de pêche"],0,"Pêche = rouge sur blanc, à l'inverse."],
+["Distance minimale d'un navire de déminage :",["1 000 m","100 m","300 m"],0,"Zone dangereuse."],
+["De nuit, un bateau de moins de 50 m au mouillage montre :",["un feu blanc visible sur 360° à l'avant","ses feux de côté"],0,"Feu de mouillage."]]}
+]},
+
+{p:"Les règles de barre",c:[
+{id:"rb-reg",t:"Règles principales",v:"barre",s:[
+{h:"Le RIPAM",b:["Règlement international pour prévenir les abordages en mer (ColReg en anglais), établi par l'OMI. Obligatoire à bord dès la navigation côtière.","Bases : le bon sens marin, une <b>veille</b> visuelle et auditive permanente, une <b>vitesse de sécurité</b> adaptée à la visibilité et au trafic."]},
+{h:"Repérer un risque d'abordage",b:["Si le <b>relèvement</b> (l'angle sous lequel on voit l'autre navire) ne change pas alors qu'il se rapproche : routes de collision.","On peut aussi l'aligner avec un point fixe de son bord (gisement). L'AIS aide avec les gros navires.","Une manœuvre d'évitement doit être <b>franche</b>, <b>nette</b> et <b>faite à temps</b>. En cas de doute, on considère qu'il y a risque."]},
+{h:"Routes qui se croisent (deux moteurs)",b:["Celui qui voit l'autre sur <b>tribord</b> (à sa droite) doit s'écarter. Celui qui le voit sur bâbord garde cap et vitesse.","C'est l'équivalent de la priorité à droite. On parle de « privilège » : chacun doit tout faire pour éviter la collision."]},
+{h:"Routes opposées",b:["Chacun vient sur <b>tribord</b> (à droite) pour se croiser bâbord contre bâbord.","De nuit, chacun voit le feu rouge de l'autre : « rouge sur rouge, rien ne bouge »."]},
+{h:"Dépassement, chenal, rails",b:["Le <b>rattrapant</b> (celui qui arrive dans le secteur arrière de 135° de l'autre) s'écarte toujours, même s'il serait privilégié autrement.","Chenal étroit : on tient sa <b>droite</b> ; les navires de plus de 20 m qui suivent le chenal sont privilégiés ; on ne traverse pas si cela gêne.","Dispositif de séparation de trafic (ex. rail d'Ouessant) : interdit d'y mouiller ; les moins de 20 m et les pêcheurs utilisent la zone côtière et ne gênent pas ; si on doit traverser, cap le plus perpendiculaire possible."]}
+],m:"Je le vois à droite → je manœuvre. Face à face → chacun à droite. Je rattrape → je m'écarte. Chenal → je tiens ma droite et je ne gêne pas les gros.",
+q:[["RIPAM signifie :",["Règlement international pour prévenir les abordages en mer","Règlement international pour prévenir les accidents en mer"],0,"Abordages = collisions."],
+["Deux bateaux à moteur, routes qui se croisent. Doit manœuvrer celui qui voit l'autre :",["sur tribord (à droite)","sur bâbord (à gauche)"],0,"Comme la priorité à droite."],
+["Deux bateaux à moteur arrivent face à face. Chacun :",["vient sur tribord","vient sur bâbord","garde sa route"],0,"On se croise bâbord contre bâbord."],
+["Un voilier rattrape un bateau à moteur. Qui s'écarte ?",["le voilier (rattrapant)","le bateau à moteur"],0,"Le rattrapant s'écarte toujours."],
+["Le relèvement d'un navire qui s'approche ne change pas :",["risque de collision","aucun risque"],0,"Relèvement constant = routes de collision."],
+["Je dois traverser un rail de navigation :",["avec un cap aussi perpendiculaire que possible","en suivant le trafic"],0,"Pour rester le moins longtemps possible dedans."]]},
+
+{id:"rb-pri",t:"Les privilèges",v:"hier",s:[
+{h:"Privilégié et non privilégié",b:["Le non privilégié manœuvre <b>tôt</b> et <b>franchement</b> pour s'écarter largement.","Le privilégié garde cap et vitesse, mais doit agir lui-même si l'autre ne réagit manifestement pas."]},
+{h:"La hiérarchie (du plus au moins privilégié)",b:["1. Non maître de sa manœuvre · 2. Capacité de manœuvre restreinte · 3. Handicapé par son tirant d'eau · 4. En action de pêche · 5. Voilier (à la voile) · 6. Navire à rames · 7. Navire à moteur."]},
+{h:"Voilier et bateau à moteur",b:["Le voilier à la voile est privilégié : c'est le bateau à moteur qui s'écarte.","Exceptions : dans un chenal étroit le voilier ne doit pas gêner ; s'il rattrape il perd son privilège ; s'il avance au moteur il <b>est</b> un bateau à moteur."]},
+{h:"Entre deux voiliers (hors programme)",b:["Celui qui reçoit le vent par <b>tribord</b> (tribord amures) est privilégié.","Même amure : celui qui est <b>sous le vent</b> est privilégié. Une planche à voile suit les règles des voiliers."]},
+{h:"Aux écluses",b:["On suit les ordres de l'éclusier ; les professionnels passent en général en premier.","Amarres doubles et coulissantes à l'avant et à l'arrière, défenses en place, moteur coupé, on surveille la tension des amarres. Écluse automatique : tirer la perche."]}
+],m:"Non maître > restreint > tirant d'eau > pêche > voile > rames > moteur. Un voilier au moteur = un moteur.",
+q:[["Un navire non maître de sa manœuvre est le plus privilégié au RIPAM :",["oui","non"],0,"Tout en haut de la hiérarchie."],
+["Je suis sur un voilier au moteur, une vedette arrive sur ma droite en route de collision :",["je manœuvre","elle manœuvre"],0,"Au moteur je suis un bateau à moteur : je la vois à droite."],
+["Un voilier croise un chalutier en pêche :",["le voilier s'écarte","le chalutier s'écarte"],0,"La pêche est plus privilégiée que la voile."],
+["Un pêcheur et un navire à capacité de manœuvre restreinte :",["le pêcheur s'écarte","le navire à capacité restreinte s'écarte"],0,"Restreint > pêche."],
+["Un paquebot handicapé par son tirant d'eau et un pétrolier non maître de sa manœuvre :",["le paquebot s'écarte","le pétrolier s'écarte"],0,"Non maître est au sommet."]]}
+]},
+
+{p:"Navigation et environnement",c:[
+{id:"rn-reg",t:"Règles de navigation",s:[
+{h:"Zones interdites",b:["Zones de baignade, zones avec pictogramme d'interdiction, zones militaires, abords des plates-formes…","Sur la carte : symboles et pointillés <b>magenta</b>. Pour rejoindre la plage : chenaux traversiers (bouées jaunes)."]},
+{h:"Limitations de vitesse",b:["Bande des <b>300 m</b> : <b>5 nœuds</b> maximum pour les bateaux et véhicules nautiques à moteur.","Ports et chenaux d'accès : souvent 3 ou 5 nœuds (voir la réglementation locale). Ailleurs parfois 5, 10 ou 12 nœuds ; au large, libre."]},
+{h:"Ski nautique et engins tractés",b:["<b>Deux personnes</b> à bord : le pilote et un surveillant (sauf moniteur diplômé seul avec rétroviseur).","Si le skieur tombe : on rentre la corde et on revient vers lui sans mettre le cap droit sur lui.","Bateau capable d'embarquer tous les tractés ; gilets de couleur vive ; filin flottant et coloré ; largage rapide ; <b>flamme orange fluo de 2 m</b>.","Chenaux de ski : interdit de les traverser ou d'y stationner."]},
+{h:"Planches, annexes, engins de plage",b:["Planches à voile, kites, planches à moteur : de <b>jour</b> et à <b>2 milles</b> maximum d'un abri ; au-delà de 300 m, gilet 50 N + lumière.","Annexe : jusqu'à <b>300 m</b> de son bateau (qui compte comme abri), sans matériel obligatoire.","Engins de plage (moins de 2,50 m) : <b>300 m</b> du rivage maximum."]},
+{h:"Véhicules nautiques à moteur (jet-ski)",b:["De <b>jour</b> uniquement. VNM 1 place : <b>2 milles</b> d'un abri ; 2 places ou plus : <b>6 milles</b>.","Mêmes règles qu'un bateau à moteur. Flyboard : de jour, 2 milles max, zone dégagée."]}
+],m:"300 m = 5 nœuds. Ski = 2 personnes + flamme orange. Jet-ski : 2 milles (1 place) / 6 milles (2 places), de jour.",
+q:[["Dans la bande des 300 m, la vitesse est limitée au maximum à :",["5 nœuds","3 nœuds","8 nœuds","pas de limite"],0,"5 nœuds."],
+["Pour tracter un skieur, il faut à bord :",["deux personnes (pilote + surveillant)","une seule personne"],0,"Sauf moniteur diplômé avec rétroviseur."],
+["Un bateau qui tracte une bouée porte :",["une flamme orange fluo de 2 m","un pavillon Alpha"],0,"Signalisation des engins tractés."],
+["Un jet-ski 2 places peut s'éloigner d'un abri jusqu'à :",["6 milles","2 milles","300 m"],0,"1 place : 2 milles."],
+["Une annexe peut s'éloigner de son bateau jusqu'à :",["300 m","2 milles"],0,"Le bateau porteur sert d'abri."]]},
+
+{id:"rn-cam",t:"La carte marine",s:[
+{h:"Généralités",b:["Elle sert à se repérer, mesurer des distances et éviter les dangers. Cartes officielles publiées par le <b>SHOM</b>.","Obligatoire (papier ou électronique, à jour) dès la navigation <b>côtière</b>, soit au-delà de 2 milles d'un abri."]},
+{h:"Couleurs et profondeurs",b:["<b>Bistre</b> (brun-jaune) : terre. <b>Vert</b> : estran, qui découvre à marée basse. <b>Bleus</b> : petits et moyens fonds. <b>Blanc</b> : grands fonds.","Les <b>sondes</b> (chiffres) donnent la profondeur sous le zéro des cartes. Une sonde <b>soulignée</b> est au-dessus du zéro : elle découvre.","Les <b>isobathes</b> relient les points de même profondeur.","Profondeur réelle = sonde + hauteur de la marée."]},
+{h:"Fonds et dangers",b:["Nature du fond en abréviations anglaises : S (sable), R (roche), M (vase, « mud »).","Petites croix = roches dangereuses. Wk (wreck) ou dessin = épave."]},
+{h:"Amers et balisage",b:["Un <b>amer</b> est un repère fixe à terre bien reconnaissable (clocher, phare…).","Couleurs des marques en initiales anglaises : R rouge, G vert, B noir, W blanc, Y jaune. Larme violette = marque éclairée."]},
+{h:"Positions et distances",b:["Latitudes sur les côtés gauche et droit, longitudes en haut et en bas.","On mesure les distances <b>uniquement sur l'échelle des latitudes</b> : 1 minute = <b>1 mille = 1 852 m</b>.","Outils : règle de navigation, compas à pointes sèches, compas de relèvement.","Avant d'arriver dans un port inconnu : regarder les symboles (pontons visiteurs, carburant…) et appeler la capitainerie en VHF."]}
+],m:"Distances sur l'échelle des latitudes : 1' = 1 mille = 1 852 m. Sonde soulignée = découvre. Vert = estran.",
+q:[["Une carte marine est obligatoire à bord :",["au-delà de 2 milles d'un abri","quelle que soit la distance"],0,"C'est du matériel de la dotation côtière."],
+["Sur une carte, la zone verte correspond à :",["l'estran, qui découvre avec la marée","la terre","les grands fonds"],0,"La terre est en bistre."],
+["On mesure une distance sur :",["l'échelle des latitudes","l'échelle des longitudes"],0,"Sur les côtés de la carte."],
+["Un mille marin vaut :",["1 852 m","1 609 m","1 000 m"],0,"1 minute de latitude."],
+["Une sonde soulignée indique :",["un fond qui découvre (au-dessus du zéro)","un fond très profond"],0,"Il faut retrancher au lieu d'ajouter."]]},
+
+{id:"rn-mar",t:"Naviguer avec la marée",v:"maree",s:[
+{h:"D'où vient la marée ?",b:["Surtout de l'attraction de la <b>Lune</b> (et du Soleil) sur les océans.","<b>Pleine mer</b> (PM) = marée haute. <b>Basse mer</b> (BM) = marée basse.","La météo peut modifier le niveau (basse pression, vent) : on parle de surcote."]},
+{h:"Le cycle",b:["<b>Flot</b> = la mer monte. <b>Jusant</b> = la mer descend. <b>Étale</b> = le moment où ça s'inverse (la renverse).","Le courant est le <b>plus faible à l'étale</b> et le <b>plus fort à mi-marée</b>.","En métropole, un cycle complet dure environ <b>12 h 25</b> : basse mer à 8 h 00 → la suivante vers 20 h 25."]},
+{h:"Marnage et coefficients",b:["<b>Marnage</b> : différence de hauteur entre une pleine mer et la basse mer qui suit (jusqu'à 14 m au Mont-Saint-Michel, quelques centimètres en Méditerranée).","<b>Coefficient</b> de 20 à 120 : 45 mortes-eaux moyennes, 70 marée moyenne, 95 vives-eaux moyennes, 120 exceptionnel.","Grandes marées (vives-eaux) à la <b>pleine lune</b> et à la <b>nouvelle lune</b>."]},
+{h:"Calculer la hauteur d'eau",b:["Le <b>zéro des cartes</b> est le niveau d'une très basse mer de coefficient 120 : la mer descend rarement plus bas.","Profondeur réelle = sonde + hauteur de marée. Avec une sonde soulignée : hauteur de marée − sonde.","Exemple : marée de 3 m. Sonde 1 m → 4 m d'eau. Sonde soulignée 2 m → seulement 1 m.","Il me faut au moins : mon <b>tirant d'eau</b> + une marge de sécurité, le <b>pied de pilote</b>."]}
+],m:"Flot monte, jusant descend. Courant fort à mi-marée, faible à l'étale. Cycle ≈ 12 h 25. Profondeur = sonde + marée.",
+q:[["Le flot est :",["la marée montante","la marée descendante"],0,"Le jusant descend."],
+["Le courant de marée est le plus fort :",["à mi-marée","à l'étale"],0,"Il est quasi nul à l'étale."],
+["Basse mer à 8 h 00. La basse mer suivante sera vers :",["20 h 25","20 h 00","14 h 00"],0,"Cycle d'environ 12 h 25."],
+["Hauteur de marée 3 m, sonde 2 m (non soulignée). Profondeur :",["5 m","1 m","2 m"],0,"2 + 3."],
+["Un coefficient de 95 correspond à :",["vives-eaux moyennes","mortes-eaux","marée exceptionnelle"],0,"120 = exceptionnel."],
+["Les grandes marées ont lieu :",["à la pleine lune et à la nouvelle lune","au premier quartier"],0,"Lune et Soleil alignés."]]},
+
+{id:"rn-eco",t:"Naviguer durable",s:[
+{h:"Déchets et rejets",b:["Rien par-dessus bord ; ramasser les plastiques flottants ; cendrier de poche ; tri au port ; eaux usées vidées aux points prévus.","Signaler toute pollution au <b>CROSS</b>.","Les déchets alimentaires sont tolérés au-delà de 12 milles, mais mieux vaut ne rien jeter.","Durées de dégradation : sac plastique ~450 ans, polystyrène ~1 000 ans, bouteille en verre ~4 000 ans."]},
+{h:"Mouiller sans abîmer",b:["Jeter l'ancre sur du <b>sable clair</b>, utiliser les mouillages fixes quand il y en a.","Ne pas traîner l'ancre, la relever à la verticale, utiliser un orin, rincer la ligne.","En Méditerranée : protéger les herbiers de <b>posidonie</b>. Préférer les cuves à eaux noires aux rejets directs."]},
+{h:"Entretenir son bateau",b:["Moteur bien réglé ; préférer le 4 temps ou l'électrique ; produits de nettoyage doux.","Antifouling bien dosé, seulement jusqu'à la flottaison ; antifouling à l'<b>étain interdit</b> ; carénage en zone prévue."]},
+{h:"Cétacés",b:["Rester à <b>100 m minimum</b>, éviter l'avant et l'arrière des animaux.","Vitesse constante, <b>5 nœuds</b> max, pas de changement brusque, sondeur et sonar éteints, <b>30 minutes</b> d'observation max.","Ne pas les toucher, les nourrir ou se baigner avec eux. Natura 2000 : navigation autorisée, avec respect."]},
+{h:"Pêche",b:["Pêche sous-marine : dès <b>16 ans</b>, assurance responsabilité civile ; interdite la nuit ; jamais de bouteille ni de propulseur à bord ; à plus de 150 m des pêcheurs et filets ; bouée de signalisation.","Pêche de loisir : <b>vente interdite</b> ; respecter les tailles minimales ; <b>marquer</b> les prises (couper le bas de la queue) ; engins limités (ex. 2 casiers, 12 hameçons par ligne)."]}
+],m:"Rien à l'eau, ancre sur le sable, cétacés à 100 m et 5 nœuds, pêche jamais vendue.",
+q:[["Le rejet de déchets alimentaires à plus de 12 milles des côtes est :",["toléré, mais mieux vaut ne rien jeter","interdit"],0,"Autorisé mais à éviter."],
+["Pour observer des cétacés, je reste à au moins :",["100 m","30 m","1 mille"],0,"Et 5 nœuds maximum."],
+["La pêche sous-marine est autorisée à partir de :",["16 ans","18 ans","12 ans"],0,"Avec une assurance responsabilité civile."],
+["Le poisson pêché en loisir peut être vendu :",["non, jamais","oui, en petite quantité"],0,"Il est réservé à la famille."],
+["Pour mouiller, je choisis de préférence :",["un fond de sable clair","un herbier"],0,"Les herbiers sont fragiles."]]}
+]},
+
+{p:"Sécurité et réglementation",c:[
+{id:"sc-sec",t:"Organisation des secours",s:[
+{h:"Le chef de bord",b:["Avant de partir : état du bateau (moteur, carburant…), matériel de sécurité, nombre de personnes et charge, météo compatible avec le bateau et l'équipage, prévenir quelqu'un à terre de son programme.","En mer : veille, suivi de la météo, navigation, gilets et longes si besoin, livre de bord.","En location, le chef de bord est la personne titulaire du permis et compétente, pas forcément celle qui a loué."]},
+{h:"Responsabilités et sanctions",b:["Infractions : défaut de veille ou de matériel, non-respect des rails, des privilèges, des vitesses, non-assistance, délit de fuite…","Retrait du permis temporaire (1 an max) ou définitif, par exemple pour vitesse dans les 300 m ou alcool ; amendes.","Accident grave ou perte du bateau : <b>rapport de mer</b> aux Affaires maritimes."]},
+{h:"La convention SAR et les CROSS",b:["Le sauvetage mondial est découpé en 13 zones, chacune coordonnée par un MRCC. En France, ce sont les <b>CROSS</b> (Centres régionaux opérationnels de surveillance et de sauvetage).","En détresse, on alerte <b>d'abord le CROSS</b> : VHF <b>canal 16</b> ou téléphone <b>196</b>. Les sémaphores peuvent relayer.","Missions : recevoir les alertes, coordonner les secours, surveiller navigation, pollution et pêche, diffuser les infos de sécurité."]},
+{h:"Les CROSS de France",b:["Métropole : <b>Gris-Nez</b> (Manche Est), <b>Jobourg</b> (Manche centrale), <b>Corsen</b> (Manche Ouest – Iroise), <b>Étel</b> (golfe de Gascogne), <b>La Garde</b> (Méditerranée), aidé en Corse en journée.","Outre-mer : CROSS Antilles-Guyane et Réunion ; JRCC en Nouvelle-Calédonie et Polynésie."]},
+{h:"Qui intervient ?",b:["Le CROSS choisit le moyen le plus adapté : <b>SNSM</b>, Marine nationale, gendarmerie, Affaires maritimes, douanes, pompiers, navires sur zone…","La SNSM : association de bénévoles, financée par dons et subventions, environ la moitié des interventions ; appareille en 15–20 minutes."]}
+],m:"Détresse → CROSS (canal 16 / 196). 5 CROSS en métropole. La SNSM est bénévole.",
+q:[["Le chef de bord a des devoirs :",["à terre et en mer","seulement en mer"],0,"Il prépare la sortie avant de partir."],
+["En cas de détresse, on alerte en premier :",["le CROSS","la SNSM","la capitainerie"],0,"Le CROSS coordonne tout."],
+["CROSS signifie :",["Centre régional opérationnel de surveillance et de sauvetage","Centre de recherche et d'organisation des secours en mer"],0,""],
+["Combien de CROSS en France métropolitaine ?",["5","3","7"],0,"Gris-Nez, Jobourg, Corsen, Étel, La Garde."],
+["La SNSM est :",["une association de bénévoles","un service de l'armée"],0,"Financée par dons et subventions."]]},
+
+{id:"sc-met",t:"La météo",v:"beau",s:[
+{h:"S'informer avant de sortir",b:["Premier réflexe sécurité : consulter la météo, et ne pas se mettre de contrainte d'horaire (retour de location, fin de week-end).","Sources : affichage en capitainerie, Météo-France (3250), sites et applis, fichiers GRIB, bulletins côtiers et BMS en VHF.","Au-delà de 4 jours, les prévisions sont peu fiables : on les met à jour souvent."]},
+{h:"Lire une carte météo",b:["<b>Dépression</b> (D ou L) : basses pressions, mauvais temps. <b>Anticyclone</b> (A ou H) : hautes pressions, beau temps.","Hémisphère nord : le vent tourne dans le sens <b>inverse des aiguilles d'une montre</b> autour d'une dépression, dans le sens des aiguilles autour d'un anticyclone.","Face au vent, la dépression est à droite. Les <b>isobares</b> relient les points de même pression ; serrées = vent fort.","Un baromètre qui chute vite annonce une dégradation."]},
+{h:"Le vent",b:["Flèches à barbules sur les cartes. Par prudence, ajouter <b>20 %</b> à la valeur lue ; les <b>rafales</b> peuvent dépasser de 40 %.","Grain : rafales fortes avec pluie. Vents locaux : mistral, tramontane, noroît…","Brise de mer : de jour vers la terre, de nuit vers la mer. Attention aux effets de site (relief, effet Venturi)."]},
+{h:"Échelle de Beaufort",b:["Formule rapide sous force 8 : <b>5 × (force − 1)</b> ≈ vitesse en nœuds. Force 7 → environ 30 nœuds.","À partir de <b>force 7</b>, les CROSS diffusent des <b>BMS</b> (bulletins météo spéciaux) sur le canal 16.","Force 8 et plus : on ne sort pas."]},
+{h:"État de la mer",b:["La hauteur des vagues compte autant que le vent : calme (0,1 m), belle (0,5 m), peu agitée (1,25 m), agitée (2,5 m), forte (4 m), très forte (6 m), grosse (9 m), très grosse (14 m), énorme (plus).","Certaines vagues dépassent la moyenne ; vent contre courant = mer plus dure."]}
+],m:"Baromètre qui chute = ça se dégrade. BMS dès force 7. Force × 5 − 5 ≈ nœuds. +20 % par prudence.",
+q:[["Le baromètre chute rapidement :",["le temps se dégrade","le temps s'améliore"],0,"Arrivée d'une dépression."],
+["Les BMS sont diffusés à partir de :",["force 7","force 5","force 10"],0,"Grand frais."],
+["Force 5 Beaufort, cela fait environ :",["20 nœuds","10 nœuds","35 nœuds"],0,"5 × (5 − 1) = 20."],
+["Autour d'une dépression (hémisphère nord), le vent tourne :",["dans le sens inverse des aiguilles d'une montre","dans le sens des aiguilles"],0,"Anticyclone : sens horaire."],
+["La brise de mer souffle de jour :",["de la mer vers la terre","de la terre vers la mer"],0,"La terre chauffe plus vite."],
+["Force 8 sur l'échelle de Beaufort, c'est :",["coup de vent","jolie brise","calme"],0,"34 à 40 nœuds."]]},
+
+{id:"sc-adm",t:"Règles administratives",s:[
+{h:"Enregistrement",b:["Depuis 2022, immatriculation et francisation sont réunies dans l'<b>enregistrement</b> : certificat + numéro (2 lettres pour le port + 6 chiffres), utile aux secours.","Démarche en ligne (« demarches-plaisance »), avec le droit annuel (DAFN) le cas échéant.","Tout changement (propriétaire, moteur, port…) se déclare sous <b>1 mois</b>. Pas concerné : engins de plage."]},
+{h:"Catégories de conception (marquage CE)",b:["Bateaux de 2,50 à 24 m vendus depuis 1998.","<b>A</b> : jusqu'à force 9, vagues au-delà de 4 m. <b>B</b> : force 8, vagues jusqu'à 4 m. <b>C</b> : force 6, jusqu'à 2 m. <b>D</b> : force 4, jusqu'à 0,30 m.","Les vagues sont en hauteur significative (moyenne du tiers des plus hautes) : certaines vagues font le double."]},
+{h:"Plaque du constructeur",b:["Fixée visible au poste de pilotage : marquage CE, constructeur, catégorie, charge maximale, <b>nombre maximal de personnes</b>, puissance moteur maximale.","Ce nombre de personnes ne doit jamais être dépassé (les bébés de moins d'1 an ne comptent pas)."]},
+{h:"Marquages",b:["Sur la coque : numéro d'enregistrement (moteur) ou nom + port (voilier).","Près du poste de pilotage, pour pouvoir le donner par VHF. Sur l'annexe : « AXE » + marques du bateau. Sur la bouée fer à cheval. Conseillé sur les gilets."]},
+{h:"Documents à bord",b:["L'<b>original</b> du permis, le certificat d'enregistrement, le manuel du propriétaire (bateau CE).","Si VHF : licence radio + titre d'utilisation (permis ou CRR). Si prêt : attestation du propriétaire. Si location : contrat.","L'assurance n'est pas obligatoire mais fortement conseillée (souvent exigée au port)."]}
+],m:"Changement à déclarer sous 1 mois. Catégories A (F9) B (F8) C (F6) D (F4). Permis original à bord.",
+q:[["Un changement de moteur doit être déclaré dans un délai de :",["1 mois","1 an","8 jours"],0,""],
+["Un bateau de catégorie C est conçu pour :",["force 6 et vagues jusqu'à 2 m","force 8 et vagues de 4 m"],0,"D = force 4."],
+["Le nombre maximal de personnes figure sur :",["la plaque du constructeur","le permis"],0,"Il ne doit jamais être dépassé."],
+["L'annexe porte :",["AXE suivi des marques du bateau","son propre numéro"],0,""],
+["L'assurance d'un bateau de plaisance est :",["recommandée mais pas obligatoire","obligatoire"],0,"Elle peut être exigée par un port."]]},
+
+{id:"sc-mat",t:"Matériel de sécurité",v:"zones",s:[
+{h:"Les zones de navigation (Division 240)",b:["Un <b>abri</b> est un endroit où l'on peut se mettre en sécurité et repartir sans aide, selon la météo et le bateau.","<b>Basique</b> : moins de 2 milles d'un abri. <b>Côtière</b> : 2 à 6 milles. <b>Semi-hauturière</b> : 6 à 60 milles. <b>Hauturière</b> : au-delà de 60 milles.","Chaque dotation contient la précédente."]},
+{h:"Dotation basique",b:["Un gilet par personne · un moyen lumineux (lampe) · une écope ou pompe (sauf auto-videur) · un extincteur (sauf VNM) · de quoi être remorqué · une ligne de mouillage (si le bateau pèse 250 kg ou plus) · le pavillon national (hors eaux françaises) · l'annuaire des marées."]},
+{h:"Dotation côtière (basique +)",b:["Une bouée de sauvetage type fer à cheval (sauf petits bateaux de moins de 5 adultes et pneumatiques) · un compas magnétique (ou GPS) · <b>3 feux rouges à main</b> · les cartes marines de la zone · le <b>RIPAM</b> · un document sur le balisage.","Un « bloc marine » réunit marées, balisage et RIPAM."]},
+{h:"Semi-hauturier et hauturier (hors programme)",b:["Semi-hauturier : VHF fixe, radeau de survie, matériel de navigation, livre des feux, journal de bord, réception météo, harnais et longes, trousse de secours.","Hauturier : balise de détresse et VHF portative. Fusées et fumigènes restent conseillés."]},
+{h:"Les gilets",b:["Basique : <b>50 N</b>. Côtier : <b>100 N</b> (50 N si la personne sait nager et le porte en permanence). Au-delà : 150 N.","Enfant de moins de 30 kg : <b>100 N minimum</b> dans tous les cas."]},
+{h:"Jet-ski, planches, kite",b:["VNM : gilet ou combinaison, lampe étanche 6 h, remorquage, info marées ; 2 places à 6 milles : dotation côtière. Depuis fin 2023 : néoprène 2 mm minimum, <b>coupe-circuit</b> attaché au pilote, déclaration de location à bord.","Flyboard : lumière + casque.","Planche à voile, kite : rien d'obligatoire à moins de 300 m ; au-delà, aide à la flottabilité 50 N (ou combinaison) + lampe étanche 6 h. Le kite porte les coordonnées du propriétaire."]}
+],m:"4 zones : < 2 / 2–6 / 6–60 / > 60 milles. Côtier = basique + fer à cheval, compas, 3 feux à main, carte, RIPAM, balisage. Gilets 50 N / 100 N.",
+q:[["Combien existe-t-il de zones pour le matériel d'armement ?",["4","2","3","5"],0,"Basique, côtière, semi-hauturière, hauturière."],
+["La zone côtière va de :",["2 à 6 milles d'un abri","6 à 60 milles","0 à 2 milles"],0,""],
+["Combien de feux rouges à main dans la dotation côtière ?",["3","1","6"],0,""],
+["Gilet exigé en côtier pour un adulte qui ne le porte pas en permanence :",["100 N","50 N","150 N"],0,"50 N seulement s'il nage et le porte tout le temps."],
+["Un enfant de 20 kg doit porter un gilet de :",["100 N minimum","50 N"],0,"Moins de 30 kg : 100 N."],
+["Le RIPAM fait partie de la dotation :",["côtière","basique"],0,"Avec la carte et le document sur le balisage."]]}
+]},
+
+{p:"Programme radio (VHF)",c:[
+{id:"vh-con",t:"Connaissances générales",s:[
+{h:"Téléphone ou VHF ?",b:["Le portable porte mal en mer et ne permet ni de parler à tous les bateaux ni d'assurer la veille. Pour le CROSS : <b>196</b>.","La VHF permet de demander de l'aide, contacter un port, veiller le 16, recevoir la météo et les BMS, parler aux bateaux voisins, suivre un sauvetage.","Une VHF ASN reliée au GPS envoie automatiquement la position. L'appareil doit être marqué CE."]},
+{h:"Canaux et portée",b:["55 canaux. En plaisance on est en <b>simplex</b> : on parle chacun son tour, d'où le « à vous » en fin de phrase.","Portative 6 W : environ <b>10 milles</b>. Fixe 25 W : <b>30 à 45 milles</b>. Les ondes vont en ligne droite : antenne le plus haut possible."]},
+{h:"Qui peut l'utiliser ?",b:["Eaux françaises : <b>CRR ou permis plaisance</b> exigé, sauf pour une portative <b>non ASN de 6 W ou moins</b> (aucun titre).","Eaux étrangères ou internationales : CRR obligatoire.","Le chef de bord est responsable du bon usage. Lors d'un contrôle, on montre l'original du titre."]},
+{h:"Licence d'exploitation",b:["Obtenue en ligne auprès de l'<b>ANFR</b> : nom du bateau, indicatif d'appel, immatriculation, numéro <b>MMSI</b>.","Sans licence : délit (jusqu'à 6 mois de prison et 30 000 € d'amende)."]},
+{h:"Les bons réflexes",b:["Garder libres les canaux <b>16</b> (voix) et <b>70</b> (ASN) : écouter avant de parler, puis basculer sur un canal de dégagement.","Si on entend une détresse : silence et écoute.","Fausse alerte ASN : l'annuler tout de suite et l'annoncer sur le 16.","Puissance réduite quand c'est possible. Interdit d'utiliser la VHF à terre. Le secret des communications doit être respecté."]}
+],m:"16 et 70 toujours libres. Portative 6 W ≈ 10 milles, fixe 25 W ≈ 30–45 milles. Licence ANFR + MMSI.",
+q:[["Une VHF permet de communiquer facilement avec les navires sur zone :",["oui","non"],0,"Contrairement au téléphone."],
+["Portée approximative d'une VHF portative de 6 W :",["10 milles","45 milles","2 milles"],0,"Fixe 25 W : 30 à 45 milles."],
+["Aucun titre n'est exigé pour utiliser :",["une VHF portative non ASN de 6 W maximum","une VHF fixe ASN"],0,"En eaux françaises uniquement."],
+["La licence d'exploitation est délivrée par :",["l'ANFR","le CROSS","les Affaires maritimes"],0,"Agence nationale des fréquences."],
+["Après une fausse alerte ASN, je dois :",["l'annuler et l'annoncer sur le canal 16","ne rien faire"],0,"Pour éviter des recherches inutiles."],
+["Utiliser sa VHF marine à terre est :",["interdit","autorisé"],0,""]]},
+
+{id:"vh-pra",t:"Connaissances pratiques",v:"alpha",s:[
+{h:"Les touches",b:["<b>PTT</b> (Push To Talk) : appuyer pour parler, relâcher pour écouter.","<b>DW</b> / Dual : double veille (un canal + le 16).","<b>HI/LO</b> : puissance d'émission ; réduite dès que possible.","<b>SQL</b> (squelch) : supprime le souffle, se règle sur le 16. <b>SCAN</b> : balaye les canaux. <b>16</b> : accès direct au canal 16."]},
+{h:"Les canaux à connaître",b:["<b>16</b> : détresse, sécurité et appel ; veillé par les CROSS, sémaphores et gros navires. Depuis janvier 2025, veille permanente du 16 obligatoire si on a une VHF.","<b>06, 08, 72, 77</b> : bateau à bateau.","<b>09</b> : capitaineries des ports de plaisance (12 pour certains ports de commerce mixtes).","<b>70</b> : réservé à l'ASN (numérique)."]},
+{h:"Petit lexique anglais",b:["Man overboard = homme à la mer · Damage = avarie · Draft = tirant d'eau · Gale warning = avis de coup de vent · I read you = je vous reçois · Not under command = non maître de ma manœuvre · Port of call = port d'escale."]},
+{h:"Abréviations",b:["ANFR (Agence nationale des fréquences) · ASN (Appel sélectif numérique) · BMS (Bulletin météo spécial) · CRR (Certificat restreint de radiotéléphoniste) · MMSI (numéro d'identité à 9 chiffres) · SMDSM (Système mondial de détresse et de sécurité en mer)."]}
+],m:"PTT = parler. 16 = détresse/appel, 70 = ASN, 06-08-72-77 = entre bateaux, 09 = port.",
+q:[["La touche PTT sert à :",["émettre (parler)","changer de canal","régler la sensibilité","changer de puissance"],0,"Push To Talk."],
+["Les canaux bateau à bateau sont :",["06, 08, 72, 77","16 et 70","09 et 12"],0,""],
+["Le canal des capitaineries de plaisance est en général :",["le 09","le 16","le 70"],0,""],
+["La touche SQL permet de :",["supprimer le bruit de fond","scanner les canaux"],0,"Squelch."],
+["En alphabet international, la lettre M se dit :",["Mike","Mary","Mexico"],0,""],
+["« Man overboard » signifie :",["homme à la mer","avarie moteur"],0,""]]},
+
+{id:"vh-voc",t:"Communications vocales",s:[
+{h:"Communication de routine",b:["Choisir le bon canal (pas le 16 par défaut). Si l'appel n'est pas prévu : appel sur le 16, puis on bascule vite sur 06, 08, 72 ou 77.","On termine chaque prise de parole par « à vous » et la conversation par « terminé ».","Exemple (canal 09) : « Port de Saint-Malo, ici Albatros. Voilier de 10 mètres, je souhaite une place pour une nuit. À vous. » — « Albatros, ici Port de Saint-Malo, ponton visiteurs B. Terminé. »"]},
+{h:"Les messages de sauvegarde de la vie humaine (SVH)",b:["Lancés sur le <b>canal 16</b>, sur ordre du chef de bord, à destination de tous.","<b>MAYDAY</b> (détresse, priorité absolue) : danger grave et imminent — homme à la mer, voie d'eau, incendie, chavirage.","<b>PAN PAN</b> (urgence) : sécurité d'une personne ou du bateau — blessé, malade, panne moteur, démâtage, besoin de remorquage.","<b>SÉCURITÉ</b> : sécurité de la navigation — épave ou conteneur dérivant, feu éteint, météo (BMS), avis urgent (AVURNAV), pollution."]},
+{h:"Lancer un MAYDAY",b:["Appel : MAYDAY ×3, ICI, nom du bateau ×3, indicatif d'appel.","Message : MAYDAY, nom, indicatif, puis <b>position</b> · nature de la détresse · aide demandée · nombre de personnes · intentions · infos utiles. Fin : À VOUS.","La <b>position est obligatoire</b> : coordonnées ou position relative (ex. 2 milles au nord du phare de …)."]},
+{h:"Recevoir un MAYDAY",b:["Cesser toute émission, noter le message, attendre les instructions du CROSS.","Si personne ne répond au bout de <b>5 minutes</b>, accuser réception.","Pour retransmettre un appel qui n'a pas été entendu : <b>MAYDAY RELAY</b> ×3, À TOUS ×3, ICI…"]},
+{h:"PAN PAN et SÉCURITÉ",b:["Même structure : PAN PAN ×3 (ou SÉCURITÉ ×3), À TOUS ×3, ICI, nom ×3, indicatif, puis le message.","Le CROSS diffuse des appels SÉCURITÉ : BMS (vent de force 7 et plus) et AVURNAV (épaves dérivantes, pollution…)."]}
+],m:"MAYDAY = vie en danger. PAN PAN = urgence sans danger immédiat. SÉCURITÉ = info navigation. Toujours donner sa position.",
+q:[["Pour contacter un bateau sur zone sans canal convenu, je peux commencer l'appel sur le 16 :",["oui, puis je bascule sur un canal bateau à bateau","non, jamais"],0,"On dégage ensuite le 16."],
+["Homme à la mer : quel message ?",["MAYDAY","PAN PAN","SÉCURITÉ"],0,"Danger grave et imminent."],
+["Panne moteur sans danger immédiat, besoin d'un remorquage :",["PAN PAN","MAYDAY","SÉCURITÉ"],0,"Urgence."],
+["Je vois un conteneur à la dérive :",["SÉCURITÉ","PAN PAN","MAYDAY"],0,"Danger pour la navigation."],
+["L'élément obligatoire d'un message de détresse est :",["la position","la marque du bateau"],0,"Sans position, pas de recherches."],
+["J'entends un MAYDAY. Personne ne répond au bout de 5 minutes :",["j'accuse réception","je change de canal"],0,"Et je suis les consignes du CROSS."]]},
+
+{id:"vh-asn",t:"Communications ASN",s:[
+{h:"SMDSM et MMSI",b:["Le SMDSM permet de joindre rapidement, partout dans le monde, les centres de sauvetage.","Chaque bateau a un <b>MMSI</b> à 9 chiffres. Les 3 premiers (le <b>MID</b>) donnent la nationalité : 226, 227 ou 228 pour la France.","Navire : MID + 6 chiffres. Groupe de navires : 0 + MID… Station côtière (CROSS) : 00 + MID…"]},
+{h:"Le principe de l'ASN",b:["Appel sélectif numérique (DSC en anglais) : l'alerte part en <b>texte numérique</b> sur le <b>canal 70</b>, avec le MMSI et la position GPS (couplage GPS obligatoire).","Le bouton DISTRESS est protégé par un clapet pour éviter les fausses alertes.","Une VHF ASN ne passe pas sur un autre bateau sans changer son MMSI."]},
+{h:"Alerte de détresse",b:["Appuyer <b>5 secondes</b> sur DISTRESS : bip strident, la VHF attend un accusé de réception (« Waiting for acknowledgement »).","Quand « Acknowledgement received » s'affiche, on passe sur le <b>canal 16</b> pour faire le MAYDAY à la voix.","Alerte détaillée : par le menu, on choisit la nature (Fire, Flooding, Collision, Grounding, Capsizing, Sinking, Adrift, Abandoning ship, Man overboard…)."]},
+{h:"Urgence, sécurité et fausse alerte",b:["Urgence et sécurité : menu ASN, option <b>ALL SHIPS</b> ; pas d'accusé de réception ; puis message vocal sur le 16.","Fausse alerte : l'annuler sur le 70 <b>et</b> l'annoncer sur le 16.","On peut aussi appeler un bateau précis par son MMSI, ou un groupe."]}
+],m:"ASN = canal 70, MMSI + position. DISTRESS 5 s, puis MAYDAY vocal sur le 16. France : MID 226-227-228.",
+q:[["SMDSM signifie :",["Système mondial de détresse et de sécurité en mer","Service mondial de détresse et de sauvetage en mer"],0,""],
+["Les alertes ASN passent par le canal :",["70","16","9"],0,"Le 16 sert à la voix."],
+["Pour déclencher une alerte de détresse ASN, j'appuie sur DISTRESS pendant :",["5 secondes","1 seconde"],0,"Le clapet évite les erreurs."],
+["Un MMSI comporte :",["9 chiffres","6 chiffres","12 chiffres"],0,""],
+["Un MMSI qui commence par 00 est :",["une station côtière","un groupe de navires","un navire"],0,"Groupe : un seul 0."],
+["Après l'accusé de réception ASN, je :",["fais mon MAYDAY à la voix sur le 16","éteins la VHF"],0,""]]}
+]}
+];
+
+{
+const $=s=>document.querySelector(s);
+const store={get(){try{return JSON.parse(localStorage.getItem("pc-prog"))||{}}catch(e){return{}}},set(v){try{localStorage.setItem("pc-prog",JSON.stringify(v))}catch(e){}}};
+let P=store.get();
+const ALL=[];D.forEach((pt,pi)=>pt.c.forEach(c=>{c.pi=pi;c.pn=pt.p;ALL.push(c)}));
+const C={R:"#d62828",G:"#1d8a4a",B:"#111",Y:"#f2c200",W:"#fff",U:"#1f5fbf"};
+let uid=0;
+/* ---------- dessins ---------- */
+function top(t,col){const k=col||"#111";
+ const tri=(x,y,up)=>up?`<polygon points="${x},${y} ${x-9},${y+18} ${x+9},${y+18}" fill="${k}"/>`:`<polygon points="${x-9},${y} ${x+9},${y} ${x},${y+18}" fill="${k}"/>`;
+ switch(t){case"cyl":return`<rect x="41" y="20" width="18" height="26" fill="${k}"/>`;
+ case"cone":return tri(50,24,1);
+ case"N":return tri(50,8,1)+tri(50,30,1);case"S":return tri(50,8,0)+tri(50,30,0);
+ case"E":return tri(50,9,1)+tri(50,29,0);case"W":return tri(50,9,0)+tri(50,29,1);
+ case"b2":return`<circle cx="50" cy="17" r="8" fill="${k}"/><circle cx="50" cy="37" r="8" fill="${k}"/>`;
+ case"b1":return`<circle cx="50" cy="32" r="10" fill="${k}"/>`;
+ case"x":return`<path d="M40 22 60 44M60 22 40 44" stroke="${k}" stroke-width="6"/>`;
+ case"+":return`<path d="M50 20V46M38 33H62" stroke="${k}" stroke-width="6"/>`;
+ case"ball":return`<circle cx="50" cy="40" r="12" fill="${k}"/>`;default:return""}}
+function buoy(bands,tp,tcol,vert,shape){const id="c"+(++uid);
+ const body=shape==="ball"?"M30 120 A20 20 0 1 1 70 120 Z":shape==="cyl"?"M32 150 L32 92 L68 92 L68 150 Z":shape==="cone"?"M28 150 L50 90 L72 150 Z":"M28 150 L38 70 L62 70 L72 150 Z";
+ let r="";const y0=shape?88:70,h=150-y0;
+ if(vert){for(let i=0;i<6;i++)r+=`<rect x="${26+i*8}" y="${y0}" width="8" height="${h}" fill="${bands[i%2]}"/>`}
+ else bands.forEach((b,i)=>r+=`<rect x="20" y="${y0+i*h/bands.length}" width="60" height="${h/bands.length+.5}" fill="${b}"/>`);
+ const mast=tp?`<line x1="50" y1="${y0}" x2="50" y2="20" stroke="#555" stroke-width="3"/>`:"";
+ return`<svg viewBox="0 0 100 168"><defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs>${mast}${tp?top(tp,tcol):""}<g clip-path="url(#${id})">${r}</g><path d="${body}" fill="none" stroke="#0005" stroke-width="1.5"/><ellipse cx="50" cy="152" rx="30" ry="6" fill="#3d4b59"/><path d="M4 160 Q27 152 50 160 T96 160" stroke="#2b7bc0" stroke-width="3" fill="none"/></svg>`}
+const B={bab:()=>buoy([C.R],"cyl",C.R),tri:()=>buoy([C.G],"cone",C.G),
+ cpt:()=>buoy([C.R,C.G,C.R],"cyl",C.R),cpb:()=>buoy([C.G,C.R,C.G],"cone",C.G),
+ N:()=>buoy([C.B,C.Y],"N"),S:()=>buoy([C.Y,C.B],"S"),E:()=>buoy([C.B,C.Y,C.B],"E"),W:()=>buoy([C.Y,C.B,C.Y],"W"),
+ di:()=>buoy([C.B,C.R,C.B],"b2"),es:()=>buoy([C.R,C.W],"b1",C.R,1),sp:()=>buoy([C.Y],"x",C.Y),ep:()=>buoy([C.U,C.Y],"+",C.Y,1),
+ sph:()=>buoy([C.Y],"",0,0,"ball"),pcyl:()=>buoy([C.Y],"",0,0,"cyl"),pcon:()=>buoy([C.Y],"",0,0,"cone")};
+const fig=(k,t,s)=>`<figure>${B[k]()}<b>${t}</b>${s||""}</figure>`;
+function mast(items,cap){const h=items.length*30+30;let g=`<line x1="40" y1="10" x2="40" y2="${h-6}" stroke="#777" stroke-width="3"/>`;
+ items.forEach((it,i)=>{const y=22+i*30;
+ if(it==="b")g+=`<circle cx="40" cy="${y}" r="11" fill="#111"/>`;
+ else if(it==="u")g+=`<polygon points="40,${y-12} 28,${y+11} 52,${y+11}" fill="#111"/>`;
+ else if(it==="d")g+=`<polygon points="28,${y-11} 52,${y-11} 40,${y+12}" fill="#111"/>`;
+ else if(it==="k")g+=`<polygon points="40,${y-14} 52,${y} 40,${y+14} 28,${y}" fill="#111"/>`;
+ else if(it==="c")g+=`<rect x="30" y="${y-14}" width="20" height="28" fill="#111"/>`;
+ else{const col={R:C.R,G:"#2bd36b",W:"#fff",Y:C.Y}[it];g+=`<circle cx="40" cy="${y}" r="13" fill="${col}" opacity=".25"/><circle cx="40" cy="${y}" r="8" fill="${col}" stroke="#0006"/>`}});
+ return`<figure><svg viewBox="0 0 80 ${h}" style="width:56px;margin:0 auto 6px;padding:4px 0;background:${items.some(x=>"RGWY".includes(x))?"#0b1a2a":"transparent"};border-radius:8px">${g}</svg>${cap}</figure>`}
+const V={
+lat:()=>`<div class="buoys">${fig("bab","Bâbord","rouge · cylindre · pair")}${fig("tri","Tribord","vert · cône · impair")}</div>`,
+cp:()=>`<div class="buoys">${fig("cpt","Préféré à tribord","je la laisse à gauche en entrant")}${fig("cpb","Préféré à bâbord","je la laisse à droite en entrant")}</div>`,
+card:()=>`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,100px));justify-content:center;gap:4px;text-align:center" class="buoys"><span></span>${fig("N","Nord","feu continu")}<span></span>${fig("W","Ouest","9 scintillements")}<figure style="display:grid;place-items:center"><svg viewBox="0 0 100 100" width="90"><path d="M15 70 Q30 30 50 45 Q70 25 85 70 Z" fill="#6b5b45"/><path d="M5 72 Q50 62 95 72" stroke="#2b7bc0" stroke-width="3" fill="none"/></svg><b>Danger</b></figure>${fig("E","Est","3 scintillements")}<span></span>${fig("S","Sud","6 + 1 long")}<span></span></div>`,
+aut:()=>`<div class="buoys">${fig("di","Danger isolé","feu blanc 2 éclats")}${fig("es","Eaux saines","feu blanc isophase…")}${fig("sp","Spéciale","feu jaune")}${fig("ep","Épave (urgence)","bleu et jaune")}</div>`,
+plage:()=>`<div class="buoys">${fig("sph","Limite 300 m","sphérique jaune")}${fig("pcyl","Chenal : bâbord","cylindre jaune")}${fig("pcon","Chenal : tribord","cône jaune")}</div>`,
+sect:()=>{const a=(r,s,e,c,o)=>{const p=d=>[100+r*Math.sin(d*Math.PI/180),100-r*Math.cos(d*Math.PI/180)].map(v=>v.toFixed(1)).join(" ");return`<path d="M100 100 L${p(s)} A${r} ${r} 0 ${e-s>180?1:0} 1 ${p(e)} Z" fill="${c}" opacity="${o}"/>`};
+ return`<div style="display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px;align-items:center"><svg viewBox="0 0 200 200">${a(92,-112.5,112.5,"#ffffff",.25)}${a(80,0,112.5,"#2bd36b",.75)}${a(80,-112.5,0,C.R,.75)}${a(80,112.5,247.5,"#e8eef5",.6)}<rect x="0" y="0" width="200" height="200" fill="none"/><path d="M100 70 Q112 90 110 125 L90 125 Q88 90 100 70Z" fill="#0a2a4a" stroke="#fff"/></svg><table><tr><th>Feu</th><th>Couleur</th><th class="n">Secteur</th></tr><tr><td>Tête de mât (moteur)</td><td>blanc</td><td class="n">225°</td></tr><tr><td>Côté tribord</td><td>vert</td><td class="n">112,5°</td></tr><tr><td>Côté bâbord</td><td>rouge</td><td class="n">112,5°</td></tr><tr><td>Poupe</td><td>blanc</td><td class="n">135°</td></tr><tr><td>Remorquage</td><td>jaune</td><td class="n">135°</td></tr></table></div>`},
+rte:()=>`<div class="buoys">${mast(["W"],"<b>Moteur</b>tête de mât")}${mast(["d"],"<b>Voilier au moteur</b>jour")}${mast(["W","W"],"<b>Moteur &gt; 50 m</b>2 têtes de mât")}</div>`,
+priv:()=>`<div class="buoys">${mast(["b","b"],"<b>Non maître</b>jour")}${mast(["R","R"],"<b>Non maître</b>nuit")}${mast(["b","k","b"],"<b>Manœuvre restreinte</b>jour")}${mast(["R","W","R"],"<b>Manœuvre restreinte</b>nuit")}${mast(["c"],"<b>Tirant d'eau</b>jour")}${mast(["R","R","R"],"<b>Tirant d'eau</b>nuit")}</div>`,
+peche:()=>`<div class="buoys">${mast(["d","u"],"<b>Pêche</b>jour (sablier)")}${mast(["G","W"],"<b>Chalutier</b>nuit")}${mast(["R","W"],"<b>Autre pêche</b>nuit")}${mast(["W","R"],"<b>Pilote</b>(ne pas confondre)")}</div>`,
+rem:()=>`<div class="buoys">${mast(["W","W","Y"],"<b>&lt; 200 m</b>2 têtes de mât + jaune")}${mast(["W","W","W"],"<b>&gt; 200 m</b>nuit")}${mast(["k"],"<b>&gt; 200 m</b>jour")}</div>`,
+mouil:()=>`<div class="buoys">${mast(["b"],"<b>Mouillage</b>jour")}${mast(["W"],"<b>Mouillage</b>nuit")}${mast(["b","b","b"],"<b>Échoué</b>jour")}${mast(["R","R"],"<b>Échoué</b>nuit (+ mouillage)")}${mast(["W","R"],"<b>Pilote</b>nuit")}</div>`,
+barre:()=>{const boat=(x,y,r,c)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 -16 Q7 -4 6 14 L-6 14 Q-7 -4 0 -16Z" fill="${c}"/></g>`,arr=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" fill="none"/>`;
+ const pan=(t,g)=>`<figure style="width:180px"><svg viewBox="0 0 180 150" style="color:var(--mut)">${g}</svg><b>${t}</b></figure>`;
+ return`<div class="buoys">${pan("Il vient de ma droite : je manœuvre",arr(70,120,70,30)+arr(160,70,95,70)+boat(70,120,0,"#0e4c7a")+boat(160,70,-90,"#d62828")+`<path d="M70 104 Q76 118 96 128" stroke="#1d8a4a" stroke-width="3" fill="none"/>`)}${pan("Face à face : chacun à droite",arr(75,130,75,20)+arr(105,20,105,130)+boat(75,120,0,"#0e4c7a")+boat(105,30,180,"#d62828")+`<path d="M75 104 Q80 90 92 84" stroke="#1d8a4a" stroke-width="3" fill="none"/><path d="M105 46 Q100 60 88 66" stroke="#1d8a4a" stroke-width="3" fill="none"/>`)}${pan("Je rattrape : je m'écarte",arr(90,135,90,15)+boat(90,40,0,"#d62828")+boat(90,120,0,"#0e4c7a")+`<path d="M90 104 Q96 86 120 76" stroke="#1d8a4a" stroke-width="3" fill="none"/>`)}</div><p class="ex" style="text-align:center">Bleu = moi · trait vert = ma manœuvre</p>`},
+hier:()=>`<div class="hier">${["Non maître de sa manœuvre","Capacité de manœuvre restreinte","Handicapé par son tirant d'eau","En action de pêche","Voilier (à la voile)","Navire à rames","Navire à moteur"].map((t,i)=>`<div style="background:hsl(210 70% ${18+i*7}%);width:${100-i*7}%">${i+1}. ${t}</div>`).join("")}</div><p class="ex">Du plus privilégié (en haut) au moins privilégié.</p>`,
+maree:()=>`<svg viewBox="0 0 600 190" style="width:100%;color:var(--ink)"><line x1="20" y1="95" x2="590" y2="95" stroke="currentColor" opacity=".2"/><path d="M20 160 C95 160 95 30 170 30 C245 30 245 160 320 160 C395 160 395 30 470 30 C530 30 545 80 590 110" stroke="#0e4c7a" stroke-width="4" fill="none"/><g font-size="15" fill="currentColor" font-family="Barlow"><text x="150" y="20">PM (étale)</text><text x="296" y="182">BM (étale)</text><text x="70" y="90" fill="#1d8a4a" font-weight="700">flot ↑</text><text x="230" y="90" fill="#d62828" font-weight="700">jusant ↓</text><text x="395" y="120">courant max à mi-marée</text></g><path d="M20 172 L320 172" stroke="currentColor"/><text x="120" y="188" font-size="13" fill="currentColor">≈ 12 h 25</text></svg>`,
+beau:()=>`<table class="stack"><thead><tr><th>Force</th><th>Nom</th><th class="n">Nœuds</th></tr></thead><tbody>${[["0","Calme","< 1"],["1","Très légère brise","1–3"],["2","Légère brise","4–6"],["3","Petite brise","7–10"],["4","Jolie brise","11–16"],["5","Bonne brise","17–21"],["6","Vent frais","22–27"],["7","Grand frais (BMS)","28–33"],["8","Coup de vent","34–40"],["9","Fort coup de vent","41–47"],["10","Tempête","48–55"],["11","Violente tempête","56–63"],["12","Ouragan","≥ 64"]].map(r=>`<tr${+r[0]>=7?' style="color:var(--red);font-weight:600"':""}><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td></tr>`).join("")}</tbody></table>`,
+zones:()=>`<div class="zones">${[["Basique","moins de 2 milles","#2e7bbf"],["Côtière","2 à 6 milles","#1f5f99"],["Semi-hauturière","6 à 60 milles","#164773"],["Hauturière","plus de 60 milles","#0d2f50"]].map(z=>`<div style="background:${z[2]}"><span>${z[0]}</span><span>${z[1]} d'un abri</span></div>`).join("")}</div>`,
+alpha:()=>`<div class="alpha">${"Alpha Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu".split(" ").map(w=>`<span><b>${w[0]}</b> ${w}</span>`).join("")}</div>`};
+/* ---------- horizon ---------- */
+{const ks=["bab","N","di","es","sp","tri","W","cpt"];let g=`<rect width="1200" height="120" fill="#0e4c7a"/><path class="wave" d="M0 70 Q40 62 80 70 T160 70 T240 70 T320 70 T400 70 T480 70 T560 70 T640 70 T720 70 T800 70 T880 70 T960 70 T1040 70 T1120 70 T1200 70 T1280 70 V120 H0Z" fill="#0b3d66"/>`;
+ ks.forEach((k,i)=>{const x=60+i*150,s=.62;g+=`<g transform="translate(${x} ${120-168*s}) scale(${s})">${B[k]().replace(/^<svg[^>]*>|<\/svg>$/g,"")}</g>`});$("#sea").innerHTML=g}
+/* ---------- état ---------- */
+const done=id=>P[id]&&P[id].best!=null&&P[id].best>=0.8;
+function meter(){const n=ALL.filter(c=>done(c.id)).length;$("#mtxt").textContent=`${n} / ${ALL.length} chapitres réussis (quiz ≥ 80 %)`;$("#mbar").style.width=(100*n/ALL.length)+"%"}
+function nav(cur){$("#nav").innerHTML=D.map((pt,pi)=>{const ok=pt.c.filter(c=>done(c.id)).length;const open=cur?pt.c.some(c=>c.id===cur):pi===0;
+ return`<details${open?" open":""}><summary>${pi+1}. ${pt.p}<span>${ok}/${pt.c.length}</span></summary>${pt.c.map(c=>`<button data-id="${c.id}" class="${c.id===cur?"on":""}"><span class="dot ${done(c.id)?"ok":P[c.id]?"lu":""}"></span>${c.t}</button>`).join("")}</details>`}).join("")}
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(b){openC(b.dataset.id,"cours");if(innerWidth<=900)$("#sum").open=false}});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function qHTML(list){return list.map((q,i)=>{const o=shuffle(q[1].map((t,k)=>({t,k})));return`<div class="q" data-i="${i}"><p>${i+1}. ${q[0]}</p><div class="opts">${o.map(x=>`<button data-k="${x.k}">${x.t}</button>`).join("")}</div><div class="ex" hidden></div></div>`}).join("")}
+function bindQ(root,list,onEnd){let n=0,good=0;root.addEventListener("click",e=>{const b=e.target.closest(".opts button");if(!b||b.disabled)return;const box=b.closest(".q"),q=list[+box.dataset.i],ok=+b.dataset.k===q[2];
+ box.querySelectorAll("button").forEach(x=>{x.disabled=true;if(+x.dataset.k===q[2])x.classList.add("good")});if(!ok)b.classList.add("bad");
+ const ex=box.querySelector(".ex");ex.hidden=false;ex.textContent=(ok?"✓ Bonne réponse. ":"✗ La bonne réponse est : "+q[1][q[2]]+". ")+(q[3]||"");
+ n++;if(ok)good++;if(n===list.length)onEnd(good,n)})}
+function openC(id,tab){const i=ALL.findIndex(c=>c.id===id),c=ALL[i];P[id]=P[id]||{best:null};store.set(P);nav(id);
+ const prev=ALL[i-1],next=ALL[i+1];
+ let h=`<div class="kick">Partie ${c.pi+1} · ${c.pn}</div><h2>${c.t}</h2><div class="tabs" role="tablist"><button data-t="cours" class="${tab==="cours"?"on":""}">Cours</button><button data-t="quiz" class="${tab==="quiz"?"on":""}">Quiz (${c.q.length} questions)</button></div>`;
+ if(tab==="cours"){h+=(c.v&&V[c.v]?`<div class="fig">${V[c.v]()}</div>`:"")+c.s.map(s=>`<div class="sec"><h3>${s.h}</h3><ul>${s.b.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")+`<div class="memo"><h3>À retenir</h3>${c.m}</div><div class="nxt">${prev?`<button class="btn b4" data-go="${prev.id}">← ${prev.t}</button>`:"<span></span>"}<button class="btn b3" data-t="quiz">J'ai compris, je passe au quiz →</button></div>`}
+ else{h+=`<div id="qz">${qHTML(c.q)}</div><div id="res"></div>`}
+ $("#view").innerHTML=h;scrollTo({top:$("main").offsetTop-10,behavior:"smooth"});
+ $("#view").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>openC(id,b.dataset.t));
+ $("#view").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>openC(b.dataset.go,"cours"));
+ if(tab==="quiz")bindQ($("#qz"),c.q,(g,n)=>{const r=g/n;if(P[id].best==null||r>P[id].best)P[id].best=r;store.set(P);meter();nav(id);
+  $("#res").innerHTML=`<div class="score"><b>${g} / ${n}</b>${r>=.8?"Chapitre validé, bravo !":"Relis la fiche et retente le quiz : il faut 80 % pour valider."}</div><div class="nxt"><button class="btn b4" id="again">Recommencer le quiz</button>${next?`<button class="btn b3" id="nx">Chapitre suivant : ${next.t} →</button>`:""}</div>`;
+  $("#again").onclick=()=>openC(id,"quiz");if(next)$("#nx").onclick=()=>openC(next.id,"cours")})}
+function home(){nav();$("#view").innerHTML=`<div class="kick">Sommaire</div><h2>Choisis une partie</h2><p style="max-width:65ch">Pour chaque chapitre : lis la fiche, regarde le schéma, puis fais le quiz. Un chapitre est validé à 80 % de bonnes réponses. Ta progression reste enregistrée dans ce navigateur.</p><div class="grid">${D.map((pt,pi)=>{const ok=pt.c.filter(c=>done(c.id)).length;return`<button class="part" data-go="${pt.c[0].id}"><span class="kick">Partie ${pi+1} · ${pt.c.length} chapitres</span><h3>${pt.p}</h3>${pt.c.map(c=>c.t).join(" · ")}<div class="mini"><i style="width:${100*ok/pt.c.length}%"></i></div></button>`}).join("")}</div><p class="note">Fiches reformulées à partir du programme officiel du permis côtier pour faciliter la compréhension ; en cas de doute, la réglementation en vigueur fait foi.</p>`;
+ $("#view").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>openC(b.dataset.go,"cours"))}
+function exam(){nav();const pool=shuffle(ALL.flatMap(c=>c.q)).slice(0,40);
+ $("#view").innerHTML=`<div class="kick">Conditions de l'examen</div><h2>Examen blanc : 40 questions</h2><p>Comme le vrai examen théorique : tu es reçu avec <b>5 fautes maximum</b>. Les questions sont tirées au hasard dans tous les chapitres.</p><div id="qz">${qHTML(pool)}</div><div id="res"></div>`;
+ scrollTo({top:$("main").offsetTop-10,behavior:"smooth"});
+ bindQ($("#qz"),pool,(g,n)=>{const f=n-g;$("#res").innerHTML=`<div class="score"><b>${f} faute${f>1?"s":""}</b>${f<=5?"Reçu ! Tu es prêt pour l'examen.":"Pas encore : il faut 5 fautes maximum. Revois les chapitres où tu as hésité."}</div><button class="btn b3" id="again">Nouvel examen blanc</button>`;$("#again").onclick=exam;$("#res").scrollIntoView({behavior:"smooth"})})}
+$("#goExam").onclick=exam;$("#goHome").onclick=home;
+if(innerWidth<=900)$("#sum").open=false;meter();home();
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body></html>
